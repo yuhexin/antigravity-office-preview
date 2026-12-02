@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="16" y1="16" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="52%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="accentXls" x1="68" y1="58" x2="110" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="accentPpt" x1="20" y1="68" x2="58" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#EA580C"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer rounded badge with 12.5% safe margin -->
+  <rect x="16" y="16" width="96" height="96" rx="22" fill="url(#bg)"/>
+  <!-- Main document sheet -->
+  <path d="M38 30C35.7909 30 34 31.7909 34 34V92C34 94.2091 35.7909 96 38 96H86C88.2091 96 90 94.2091 90 92V46L74 30H38Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M74 30V42C74 44.2091 75.7909 46 78 46H90L74 30Z" fill="#DBEAFE"/>
+  <!-- Document typography lines -->
+  <rect x="43" y="44" width="24" height="5" rx="2.5" fill="#2563EB"/>
+  <rect x="43" y="55" width="36" height="4" rx="2" fill="#94A3B8"/>
+  <rect x="43" y="64" width="30" height="4" rx="2" fill="#94A3B8"/>
+  <!-- Spreadsheet badge bottom-right -->
+  <rect x="66" y="68" width="34" height="28" rx="7" fill="url(#accentXls)"/>
+  <path d="M73 77H93M73 84H93M82 73V91" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Slide badge bottom-left -->
+  <rect x="26" y="72" width="28" height="24" rx="6" fill="url(#accentPpt)"/>
+  <circle cx="40" cy="84" r="6" stroke="#FFFFFF" stroke-width="2.2"/>
+  <path d="M40 78V84H46" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

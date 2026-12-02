@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# OS & Editor metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Runtime / temporary plugin state
+.plugin-data/
+*.log
+tmp/

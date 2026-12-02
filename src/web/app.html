@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-paper="true">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Office &amp; Document Preview</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="toolbar">
+      <button id="btn-sidebar" class="btn" title="Toggle Workspace Files &amp; Outline">☰ Files / TOC</button>
+      <div id="file-badge" class="file-badge" style="display:none;">
+        <span id="ext-pill" class="ext-pill ext-docx">DOCX</span>
+        <span id="file-title" class="file-title">Document</span>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <input id="search-input" class="search-input" type="search" placeholder="Filter rows / search…" />
+      <button id="btn-paper" class="btn active" title="Keep white paper background in dark mode">Paper</button>
+      <button id="btn-zoom-out" class="btn" title="Zoom Out">−</button>
+      <button id="btn-zoom-reset" class="btn" title="Reset Zoom">100%</button>
+      <button id="btn-zoom-in" class="btn" title="Zoom In">+</button>
+      <button id="btn-refresh" class="btn" title="Reload from disk">↻</button>
+    </header>
+
+    <div class="workspace-body">
+      <aside id="side-drawer" class="side-drawer hidden">
+        <div class="drawer-tabs">
+          <button id="tab-files" class="drawer-tab active">Files</button>
+          <button id="tab-outline" class="drawer-tab">Outline</button>
+        </div>
+        <div id="drawer-list" class="drawer-list"></div>
+      </aside>
+      <main id="viewer-stage" class="viewer-stage"></main>
+    </div>
+
+    <footer id="selection-bar" class="selection-bar hidden">
+      <span id="selection-label">Selected range</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-attach-context" class="btn">Attach to Next Message</button>
+        <button id="btn-ask-ai" class="btn btn-primary">Ask AI About Selection</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

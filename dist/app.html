@@ -1,0 +1,2792 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-paper="true">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antigravity Office &amp; Document Preview</title>
+  <style>
+:root {
+  --bg-primary: var(--color-background-primary, #ffffff);
+  --bg-secondary: var(--color-background-secondary, #f8fafc);
+  --bg-tertiary: var(--color-background-tertiary, #f1f5f9);
+  --text-primary: var(--color-text-primary, #0f172a);
+  --text-secondary: var(--color-text-secondary, #475569);
+  --text-tertiary: var(--color-text-tertiary, #94a3b8);
+  --border-primary: var(--color-border-primary, #e2e8f0);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --accent-hover: #1d4ed8;
+  --success: #10b981;
+  --paper-bg: #ffffff;
+  --paper-text: #1e293b;
+  --paper-border: #cbd5e1;
+  --paper-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
+  --font-code: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+}
+
+[data-theme="dark"] {
+  --bg-primary: var(--color-background-primary, #0f1117);
+  --bg-secondary: var(--color-background-secondary, #161922);
+  --bg-tertiary: var(--color-background-tertiary, #1e2430);
+  --text-primary: var(--color-text-primary, #f1f5f9);
+  --text-secondary: var(--color-text-secondary, #94a3b8);
+  --text-tertiary: var(--color-text-tertiary, #64748b);
+  --border-primary: var(--color-border-primary, #2a3140);
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-hover: #60a5fa;
+  --paper-shadow: 0 8px 28px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="dark"][data-paper="false"] {
+  --paper-bg: #161922;
+  --paper-text: #e2e8f0;
+  --paper-border: #2d3546;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+}
+
+/* Top Toolbar */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-primary);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: var(--bg-tertiary);
+}
+
+.btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.file-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 280px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--bg-tertiary);
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.file-badge .ext-pill {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #fff;
+}
+.ext-docx { background: #2563eb; }
+.ext-xlsx { background: #059669; }
+.ext-csv  { background: #0d9488; }
+.ext-pptx { background: #ea580c; }
+.ext-pdf  { background: #dc2626; }
+
+.file-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toolbar-spacer {
+  flex: 1 1 auto;
+}
+
+.search-input, .path-input {
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+.search-input:focus, .path-input:focus {
+  border-color: var(--accent);
+}
+
+.search-input {
+  width: 145px;
+}
+
+/* Main Workspace Body */
+.workspace-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+}
+
+/* Left Sidebar (Files & Document Outline) */
+.side-drawer {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.side-drawer.hidden {
+  display: none;
+}
+
+.drawer-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.drawer-tab {
+  flex: 1;
+  padding: 7px 6px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.drawer-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.drawer-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.drawer-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.drawer-item .name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Viewer Canvas */
+.viewer-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: auto;
+  background: var(--bg-tertiary);
+  position: relative;
+}
+
+/* Empty / Browser Home State */
+.home-screen {
+  max-width: 660px;
+  margin: 28px auto;
+  padding: 24px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+}
+
+.drop-zone {
+  border: 2px dashed var(--border-primary);
+  border-radius: 10px;
+  padding: 28px 16px;
+  text-align: center;
+  background: var(--bg-secondary);
+  transition: border-color 0.15s, background 0.15s;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.drop-zone.dragover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.path-bar {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.path-bar .path-input {
+  flex: 1;
+}
+
+/* Word (.docx) Page Styling */
+.docx-container {
+  padding: 20px 16px 48px;
+}
+
+.docx-page {
+  max-width: 794px;
+  margin: 0 auto;
+  padding: 44px 52px;
+  background: var(--paper-bg);
+  color: var(--paper-text);
+  border: 1px solid var(--paper-border);
+  border-radius: 4px;
+  box-shadow: var(--paper-shadow);
+  transform-origin: top center;
+}
+
+.docx-header, .docx-footer {
+  font-size: 11px;
+  color: #64748b;
+  padding: 6px 0;
+}
+.docx-header { border-bottom: 1px solid var(--paper-border); margin-bottom: 18px; }
+.docx-footer { border-top: 1px solid var(--paper-border); margin-top: 24px; }
+
+.docx-page h1 { font-size: 24px; margin: 18px 0 10px; line-height: 1.3; }
+.docx-page h2 { font-size: 19px; margin: 16px 0 8px; line-height: 1.35; border-bottom: 1px solid rgba(148,163,184,0.25); padding-bottom: 4px; }
+.docx-page h3 { font-size: 16px; margin: 14px 0 6px; }
+.docx-page h4 { font-size: 14px; margin: 12px 0 4px; }
+.docx-page p  { margin: 6px 0; line-height: 1.68; word-break: break-word; }
+
+.docx-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 12.5px;
+}
+.docx-table td, .docx-table th {
+  border: 1px solid var(--paper-border);
+  padding: 6px 9px;
+  vertical-align: top;
+}
+.docx-img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 3px;
+  margin: 6px 0;
+}
+
+/* Excel (.xlsx / .csv) Spreadsheet Grid */
+.xlsx-wrapper {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-primary);
+}
+
+.xlsx-grid-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+.xlsx-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 12px;
+  min-width: 100%;
+}
+
+.xlsx-table th, .xlsx-table td {
+  border-right: 1px solid var(--border-primary);
+  border-bottom: 1px solid var(--border-primary);
+  padding: 4px 8px;
+  white-space: nowrap;
+  max-width: 340px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xlsx-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: center;
+  user-select: none;
+}
+
+.xlsx-table .row-hdr {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  text-align: center;
+  width: 42px;
+  font-weight: 600;
+  user-select: none;
+}
+
+.xlsx-table thead th.corner-hdr {
+  left: 0;
+  z-index: 4;
+}
+
+.xlsx-table td {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  cursor: cell;
+}
+
+.xlsx-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.xlsx-table td.selected-cell {
+  background: var(--accent-soft) !important;
+  outline: 1px solid var(--accent);
+}
+
+.xlsx-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 10px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-primary);
+  flex-shrink: 0;
+}
+
+.sheet-tabs {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+}
+
+.sheet-tab {
+  padding: 4px 11px;
+  border: 1px solid var(--border-primary);
+  border-radius: 5px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sheet-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.xlsx-stats {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+/* PowerPoint (.pptx) Deck & Storyboard */
+.pptx-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: 18px;
+  gap: 18px;
+  align-items: center;
+}
+
+.pptx-slide-card {
+  width: 100%;
+  max-width: 860px;
+  background: var(--paper-bg);
+  color: var(--paper-text);
+  border: 1px solid var(--paper-border);
+  border-radius: 8px;
+  box-shadow: var(--paper-shadow);
+  overflow: hidden;
+}
+
+.pptx-canvas {
+  position: relative;
+  width: 100%;
+  padding-top: 56.25%; /* 16:9 default */
+  background: var(--paper-bg);
+  overflow: hidden;
+}
+
+.pptx-shape {
+  position: absolute;
+  overflow: hidden;
+  padding: 4px 6px;
+  word-break: break-word;
+}
+
+.pptx-notes {
+  padding: 10px 14px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  border-top: 1px solid var(--border-primary);
+  font-size: 12px;
+}
+
+.pptx-nav-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  bottom: 10px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--paper-shadow);
+}
+
+/* Selection Action Bar & Status Toast */
+.selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  background: var(--accent-soft);
+  border-top: 1px solid var(--accent);
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.selection-bar.hidden {
+  display: none;
+}
+
+.toast {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #0f172a;
+  color: #f8fafc;
+  font-size: 12px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  z-index: 50;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.toast.visible {
+  opacity: 1;
+}
+
+mark.hl {
+  background: #fde047;
+  color: #0f172a;
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="toolbar">
+      <button id="btn-sidebar" class="btn" title="Toggle Workspace Files &amp; Outline">☰ Files / TOC</button>
+      <div id="file-badge" class="file-badge" style="display:none;">
+        <span id="ext-pill" class="ext-pill ext-docx">DOCX</span>
+        <span id="file-title" class="file-title">Document</span>
+      </div>
+      <div class="toolbar-spacer"></div>
+      <input id="search-input" class="search-input" type="search" placeholder="Filter rows / search…" />
+      <button id="btn-paper" class="btn active" title="Keep white paper background in dark mode">Paper</button>
+      <button id="btn-zoom-out" class="btn" title="Zoom Out">−</button>
+      <button id="btn-zoom-reset" class="btn" title="Reset Zoom">100%</button>
+      <button id="btn-zoom-in" class="btn" title="Zoom In">+</button>
+      <button id="btn-refresh" class="btn" title="Reload from disk">↻</button>
+    </header>
+
+    <div class="workspace-body">
+      <aside id="side-drawer" class="side-drawer hidden">
+        <div class="drawer-tabs">
+          <button id="tab-files" class="drawer-tab active">Files</button>
+          <button id="tab-outline" class="drawer-tab">Outline</button>
+        </div>
+        <div id="drawer-list" class="drawer-list"></div>
+      </aside>
+      <main id="viewer-stage" class="viewer-stage"></main>
+    </div>
+
+    <footer id="selection-bar" class="selection-bar hidden">
+      <span id="selection-label">Selected range</span>
+      <div style="display:flex;gap:6px;">
+        <button id="btn-attach-context" class="btn">Attach to Next Message</button>
+        <button id="btn-ask-ai" class="btn btn-primary">Ask AI About Selection</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script>
+(() => {
+"use strict";
+/* === bridge.js === */
+/**
+ * Standards-compliant MCP Apps Bridge (SEP-1865 / protocolVersion "2026-01-26")
+ * + Google Antigravity `com.google.antigravity/toggle-aux-pane` extension.
+ */
+class McpAppBridge {
+  constructor(appInfo = { name: "office-preview", version: "1.0.0" }) {
+    this.appInfo = appInfo;
+    this.protocolVersion = "2026-01-26";
+    this.nextId = 1;
+    this.pending = new Map();
+    this.hostCapabilities = {};
+    this.hostContext = {};
+    this.connected = false;
+    this.standalone = window.parent === window;
+
+    this.ontoolinput = null;
+    this.ontoolresult = null;
+    this.ontoolcancelled = null;
+    this.onhostcontextchanged = null;
+    this._connectPromise = null;
+
+    this._onMessage = this._onMessage.bind(this);
+  }
+
+  ready() {
+    return this._connectPromise || Promise.resolve();
+  }
+
+  connect() {
+    if (!this._connectPromise) {
+      this._connectPromise = this._performConnect();
+    }
+    return this._connectPromise;
+  }
+
+  async _performConnect() {
+    window.addEventListener("message", this._onMessage);
+
+    if (this.standalone) {
+      this.connected = true;
+      this._setupAutoResize();
+      return { standalone: true };
+    }
+
+    try {
+      const initResult = await this.request("ui/initialize", {
+        appInfo: this.appInfo,
+        appCapabilities: {},
+        protocolVersion: this.protocolVersion
+      }, 4000);
+
+      this.connected = true;
+      this.hostCapabilities = initResult?.hostCapabilities || {};
+      this.hostContext = initResult?.hostContext || {};
+      this.applyHostTheme(this.hostContext);
+
+      this.notify("ui/notifications/initialized", {});
+      this._setupAutoResize();
+      return initResult;
+    } catch {
+      // Graceful standalone mode when previewed outside an MCP host
+      this.standalone = true;
+      this.connected = true;
+      return { standalone: true };
+    }
+  }
+
+  applyHostTheme(ctx) {
+    if (!ctx) return;
+    if (ctx.theme === "dark" || ctx.theme === "light") {
+      document.documentElement.setAttribute("data-theme", ctx.theme);
+    }
+    const vars = ctx.styles?.variables;
+    if (vars && typeof vars === "object") {
+      for (const [key, val] of Object.entries(vars)) {
+        if (typeof val === "string" && key.startsWith("--")) {
+          document.documentElement.style.setProperty(key, val);
+        }
+      }
+    }
+  }
+
+  notify(method, params = {}) {
+    if (this.standalone) return;
+    window.parent.postMessage(
+      {
+        jsonrpc: "2.0",
+        method,
+        params
+      },
+      "*"
+    );
+  }
+
+  request(method, params = {}, timeoutMs = 15000) {
+    if (this.standalone) {
+      return Promise.reject(new Error("Standalone preview mode (no MCP host)."));
+    }
+    const id = this.nextId++;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        if (this.pending.has(id)) {
+          this.pending.delete(id);
+          reject(new Error(`RPC timeout calling ${method}`));
+        }
+      }, timeoutMs);
+
+      this.pending.set(id, { resolve, reject, timer });
+      window.parent.postMessage(
+        {
+          jsonrpc: "2.0",
+          id,
+          method,
+          params
+        },
+        "*"
+      );
+    });
+  }
+
+  async callServerTool(name, args = {}) {
+    await this.ready();
+    return this.request("tools/call", { name, arguments: args }, 25000);
+  }
+
+  async readHostResource(uri) {
+    await this.ready();
+    return this.request("resources/read", { uri }, 25000);
+  }
+
+  async updateModelContext(text, structuredContent = undefined) {
+    if (!this.hostCapabilities?.updateModelContext && !this.standalone) {
+      throw new Error("Current view surface does not support model context attachment.");
+    }
+    const content = text ? [{ type: "text", text }] : [];
+    return this.request("ui/update-model-context", {
+      content,
+      ...(structuredContent ? { structuredContent } : {})
+    });
+  }
+
+  async sendMessage(text) {
+    if (!this.hostCapabilities?.message && !this.standalone) {
+      throw new Error("Current view surface does not support sending chat messages.");
+    }
+    return this.request("ui/message", {
+      role: "user",
+      content: [{ type: "text", text }]
+    });
+  }
+
+  async openNativeFileView(fileUri) {
+    return this.request("com.google.antigravity/toggle-aux-pane", {
+      tabType: "fileView",
+      uri: fileUri
+    });
+  }
+
+  _setupAutoResize() {
+    if (typeof ResizeObserver === "undefined") return;
+    let lastHeight = 0;
+    const ro = new ResizeObserver(() => {
+      if (this.hostContext?.displayMode && this.hostContext.displayMode !== "inline") {
+        return;
+      }
+      const h = Math.min(800, Math.max(260, document.documentElement.scrollHeight));
+      if (Math.abs(h - lastHeight) > 4) {
+        lastHeight = h;
+        this.notify("ui/notifications/size-changed", { height: h });
+      }
+    });
+    ro.observe(document.body);
+  }
+
+  _onMessage(event) {
+    if (event.source !== window.parent) return;
+    const data = event.data;
+    if (!data || data.jsonrpc !== "2.0") return;
+
+    // Response to an outgoing request
+    if (data.id !== undefined && (data.result !== undefined || data.error !== undefined)) {
+      const entry = this.pending.get(data.id);
+      if (entry) {
+        clearTimeout(entry.timer);
+        this.pending.delete(data.id);
+        if (data.error) {
+          entry.reject(new Error(data.error.message || "RPC Error"));
+        } else {
+          entry.resolve(data.result);
+        }
+      }
+      return;
+    }
+
+    // Incoming host request requiring response
+    if (data.id !== undefined && data.method) {
+      if (data.method === "ping" || data.method === "ui/resource-teardown") {
+        window.parent.postMessage({ jsonrpc: "2.0", id: data.id, result: {} }, "*");
+      } else {
+        window.parent.postMessage(
+          {
+            jsonrpc: "2.0",
+            id: data.id,
+            error: { code: -32601, message: `Unsupported method: ${data.method}` }
+          },
+          "*"
+        );
+      }
+      return;
+    }
+
+    // Incoming notifications
+    const { method, params } = data;
+    if (method === "ui/notifications/tool-input") {
+      this.ontoolinput?.(params || {});
+    } else if (method === "ui/notifications/tool-result") {
+      this.ontoolresult?.(params || {});
+    } else if (method === "ui/notifications/tool-cancelled") {
+      this.ontoolcancelled?.(params || {});
+    } else if (method === "ui/notifications/host-context-changed") {
+      this.hostContext = { ...this.hostContext, ...(params || {}) };
+      this.applyHostTheme(this.hostContext);
+      this.onhostcontextchanged?.(this.hostContext);
+    }
+  }
+}
+
+/* === zip.js === */
+/**
+ * Zero-dependency browser OOXML/ZIP reader powered by Chromium's native
+ * `DecompressionStream("deflate-raw")` and `DOMParser`.
+ */
+
+const MIME_BY_EXT = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  svg: "image/svg+xml",
+  webp: "image/webp",
+  bmp: "image/bmp"
+};
+function base64ToUint8Array(b64) {
+  const bin = atob(String(b64).replace(/\s+/g, ""));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    out[i] = bin.charCodeAt(i);
+  }
+  return out;
+}
+
+async function inflateRawBytes(compressed) {
+  const ds = new DecompressionStream("deflate-raw");
+  const writer = ds.writable.getWriter();
+  writer.write(compressed);
+  writer.close();
+  const reader = ds.readable.getReader();
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    total += value.byteLength;
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const c of chunks) {
+    merged.set(c, offset);
+    offset += c.byteLength;
+  }
+  return merged;
+}
+async function openZipArchive(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+
+  let eocd = -1;
+  const minPos = Math.max(0, u8.byteLength - 65557);
+  for (let i = u8.byteLength - 22; i >= minPos; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) {
+    throw new Error("Invalid OOXML archive (missing ZIP Central Directory).");
+  }
+
+  const totalEntries = view.getUint16(eocd + 10, true);
+  const cdOffset = view.getUint32(eocd + 16, true);
+  const decoder = new TextDecoder("utf-8");
+  const index = new Map();
+  const blobUrls = [];
+
+  let ptr = cdOffset;
+  for (let i = 0; i < totalEntries && ptr + 46 <= u8.byteLength; i++) {
+    if (view.getUint32(ptr, true) !== 0x02014b50) break;
+    const method = view.getUint16(ptr + 10, true);
+    const compSize = view.getUint32(ptr + 20, true);
+    const uncompSize = view.getUint32(ptr + 24, true);
+    const nameLen = view.getUint16(ptr + 28, true);
+    const extraLen = view.getUint16(ptr + 30, true);
+    const commentLen = view.getUint16(ptr + 32, true);
+    const localOffset = view.getUint32(ptr + 42, true);
+
+    const name = decoder.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+    ptr += 46 + nameLen + extraLen + commentLen;
+
+    if (localOffset + 30 > u8.byteLength) continue;
+    const lfNameLen = view.getUint16(localOffset + 26, true);
+    const lfExtraLen = view.getUint16(localOffset + 28, true);
+    const dataStart = localOffset + 30 + lfNameLen + lfExtraLen;
+    index.set(name, { method, compSize, uncompSize, dataStart });
+  }
+
+  async function readBytes(entryName) {
+    const normalized = entryName.replace(/^\/+/, "");
+    const meta = index.get(normalized);
+    if (!meta) return null;
+    const slice = u8.subarray(meta.dataStart, meta.dataStart + meta.compSize);
+    if (meta.method === 0) return slice;
+    if (meta.method === 8) return inflateRawBytes(slice);
+    throw new Error(`Unsupported ZIP compression method ${meta.method} in ${normalized}`);
+  }
+
+  async function readText(entryName) {
+    const raw = await readBytes(entryName);
+    if (!raw) return null;
+    return decoder.decode(raw);
+  }
+
+  async function readXml(entryName) {
+    const xmlStr = await readText(entryName);
+    if (!xmlStr) return null;
+    return new DOMParser().parseFromString(xmlStr, "application/xml");
+  }
+
+  async function readBlobUrl(entryName) {
+    const raw = await readBytes(entryName);
+    if (!raw) return null;
+    const ext = (entryName.split(".").pop() || "").toLowerCase();
+    const mime = MIME_BY_EXT[ext] || "application/octet-stream";
+    const url = URL.createObjectURL(new Blob([raw], { type: mime }));
+    blobUrls.push(url);
+    return url;
+  }
+
+  return {
+    entries: () => Array.from(index.keys()),
+    has: (name) => index.has(name.replace(/^\/+/, "")),
+    readBytes,
+    readText,
+    readXml,
+    readBlobUrl,
+    dispose: () => {
+      for (const u of blobUrls) URL.revokeObjectURL(u);
+      blobUrls.length = 0;
+    }
+  };
+}
+function resolveRelPath(baseXmlPath, target) {
+  if (!target) return "";
+  if (/^https?:\/\/|^mailto:/i.test(target)) return target;
+  if (target.startsWith("/")) return target.slice(1);
+  const parts = baseXmlPath.split("/");
+  parts.pop(); // remove filename
+  for (const seg of target.split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+/* === parsers/docx.js === */
+/**
+ * High-fidelity OOXML Word (.docx) Parser & DOM Renderer
+ * Supports headings + TOC anchors, run formatting, lists, merged tables,
+ * cell shading, headers/footers, hyperlinks, and embedded media blobs.
+ */
+
+function qLocal(node, localName) {
+  if (!node || !node.children) return null;
+  for (const child of node.children) {
+    if (child.localName === localName) return child;
+  }
+  return null;
+}
+
+function qAllLocal(node, localName) {
+  const out = [];
+  if (!node || !node.children) return out;
+  for (const child of node.children) {
+    if (child.localName === localName) out.push(child);
+  }
+  return out;
+}
+
+function attrVal(el, name) {
+  if (!el || !el.attributes) return null;
+  for (const a of el.attributes) {
+    if (a.localName === name || a.name === name) return a.value;
+  }
+  return null;
+}
+async function renderDocx(bytes, stageEl) {
+  const zip = await openZipArchive(bytes);
+  const docXml = await zip.readXml("word/document.xml");
+  if (!docXml) {
+    zip.dispose();
+    throw new Error("Invalid .docx file: missing word/document.xml");
+  }
+
+  // Parse relationships (images & hyperlinks)
+  const relsMap = new Map();
+  const relsXml = await zip.readXml("word/_rels/document.xml.rels");
+  if (relsXml) {
+    for (const rel of relsXml.getElementsByTagName("Relationship")) {
+      const id = rel.getAttribute("Id");
+      const target = rel.getAttribute("Target");
+      const mode = rel.getAttribute("TargetMode");
+      if (id && target) {
+        relsMap.set(id, { target, external: mode === "External" });
+      }
+    }
+  }
+
+  // Parse style map (styleId -> heading level / name)
+  const styleMap = new Map();
+  const stylesXml = await zip.readXml("word/styles.xml");
+  if (stylesXml) {
+    for (const st of stylesXml.getElementsByTagName("*")) {
+      if (st.localName !== "style") continue;
+      const styleId = attrVal(st, "styleId");
+      const nameEl = qLocal(st, "name");
+      const styleName = attrVal(nameEl, "val") || styleId || "";
+      const pPr = qLocal(st, "pPr");
+      const outlineLvlEl = pPr ? qLocal(pPr, "outlineLvl") : null;
+      let headingLevel = 0;
+      const hm = styleName.match(/^heading\s*([1-6])/i) || styleId?.match(/^Heading([1-6])/i) || styleName.match(/^标题\s*([1-6])/);
+      if (hm) headingLevel = Number(hm[1]);
+      else if (/^title$/i.test(styleName) || styleId === "Title") headingLevel = 1;
+      else if (outlineLvlEl) {
+        const lv = Number(attrVal(outlineLvlEl, "val"));
+        if (!Number.isNaN(lv) && lv >= 0 && lv <= 5) headingLevel = lv + 1;
+      }
+      if (styleId) styleMap.set(styleId, { styleName, headingLevel });
+    }
+  }
+
+  const outline = [];
+  let headingCounter = 0;
+
+  async function renderRun(rEl) {
+    const frag = document.createDocumentFragment();
+    const rPr = qLocal(rEl, "rPr");
+    const span = document.createElement("span");
+
+    if (rPr) {
+      if (qLocal(rPr, "b")) span.style.fontWeight = "700";
+      if (qLocal(rPr, "i")) span.style.fontStyle = "italic";
+      const uEl = qLocal(rPr, "u");
+      const strikeEl = qLocal(rPr, "strike");
+      const decos = [];
+      if (uEl && attrVal(uEl, "val") !== "none") decos.push("underline");
+      if (strikeEl) decos.push("line-through");
+      if (decos.length) span.style.textDecoration = decos.join(" ");
+
+      const colorEl = qLocal(rPr, "color");
+      const colorVal = attrVal(colorEl, "val");
+      if (colorVal && colorVal !== "auto" && /^[0-9a-fA-F]{6}$/.test(colorVal)) {
+        span.style.color = `#${colorVal}`;
+      }
+
+      const hlEl = qLocal(rPr, "highlight");
+      const hlVal = attrVal(hlEl, "val");
+      if (hlVal && hlVal !== "none") {
+        span.style.backgroundColor = hlVal === "yellow" ? "#fef08a" : hlVal;
+        span.style.color = "#0f172a";
+      }
+
+      const szEl = qLocal(rPr, "sz");
+      const halfPts = Number(attrVal(szEl, "val"));
+      if (halfPts && halfPts > 0) {
+        span.style.fontSize = `${Math.max(9, Math.min(42, halfPts / 2))}pt`;
+      }
+
+      const vaEl = qLocal(rPr, "vertAlign");
+      const va = attrVal(vaEl, "val");
+      if (va === "superscript") {
+        span.style.verticalAlign = "super";
+        span.style.fontSize = "0.8em";
+      } else if (va === "subscript") {
+        span.style.verticalAlign = "sub";
+        span.style.fontSize = "0.8em";
+      }
+    }
+
+    for (const child of rEl.children) {
+      const ln = child.localName;
+      if (ln === "t") {
+        span.appendChild(document.createTextNode(child.textContent || ""));
+      } else if (ln === "tab") {
+        span.appendChild(document.createTextNode("\u00a0\u00a0\u00a0\u00a0"));
+      } else if (ln === "br") {
+        span.appendChild(document.createElement("br"));
+      } else if (ln === "drawing" || ln === "pict") {
+        const blips = child.getElementsByTagName("*");
+        for (const b of blips) {
+          if (b.localName === "blip") {
+            const embedId = attrVal(b, "embed");
+            const rel = embedId ? relsMap.get(embedId) : null;
+            if (rel && !rel.external) {
+              const mediaPath = resolveRelPath("word/document.xml", rel.target);
+              const blobUrl = await zip.readBlobUrl(mediaPath);
+              if (blobUrl) {
+                const img = document.createElement("img");
+                img.src = blobUrl;
+                img.className = "docx-img";
+                img.alt = mediaPath.split("/").pop() || "Embedded image";
+                span.appendChild(img);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    frag.appendChild(span);
+    return frag;
+  }
+
+  async function renderParagraph(pEl) {
+    const pPr = qLocal(pEl, "pPr");
+    const pStyleEl = pPr ? qLocal(pPr, "pStyle") : null;
+    const styleId = attrVal(pStyleEl, "val");
+    const styleInfo = styleId ? styleMap.get(styleId) : null;
+    const headingLvl = styleInfo?.headingLevel || 0;
+    const isList = Boolean(pPr && qLocal(pPr, "numPr"));
+
+    const tag = headingLvl >= 1 && headingLvl <= 4 ? `h${headingLvl}` : "p";
+    const el = document.createElement(tag);
+
+    if (pPr) {
+      const jcEl = qLocal(pPr, "jc");
+      const jc = attrVal(jcEl, "val");
+      if (jc === "center" || jc === "right") el.style.textAlign = jc;
+      else if (jc === "both" || jc === "distribute") el.style.textAlign = "justify";
+
+      const indEl = qLocal(pPr, "ind");
+      const leftTwips = Number(attrVal(indEl, "left"));
+      if (leftTwips > 0) {
+        el.style.paddingLeft = `${Math.min(180, Math.round(leftTwips / 20))}px`;
+      }
+
+      const shdEl = qLocal(pPr, "shd");
+      const fill = attrVal(shdEl, "fill");
+      if (fill && fill !== "auto" && /^[0-9a-fA-F]{6}$/.test(fill)) {
+        el.style.backgroundColor = `#${fill}`;
+        el.style.padding = "6px 10px";
+        el.style.borderRadius = "4px";
+      }
+    }
+
+    if (isList) {
+      const bullet = document.createElement("span");
+      bullet.textContent = "• ";
+      bullet.style.fontWeight = "700";
+      bullet.style.marginRight = "4px";
+      el.style.paddingLeft = el.style.paddingLeft || "20px";
+      el.appendChild(bullet);
+    }
+
+    for (const child of pEl.children) {
+      if (child.localName === "r") {
+        el.appendChild(await renderRun(child));
+      } else if (child.localName === "hyperlink") {
+        const rId = attrVal(child, "id");
+        const rel = rId ? relsMap.get(rId) : null;
+        const a = document.createElement("a");
+        a.style.color = "var(--accent)";
+        a.style.textDecoration = "underline";
+        if (rel?.target) {
+          a.href = rel.target;
+          a.title = rel.target;
+          a.addEventListener("click", (ev) => ev.preventDefault());
+        }
+        for (const sub of qAllLocal(child, "r")) {
+          a.appendChild(await renderRun(sub));
+        }
+        el.appendChild(a);
+      }
+    }
+
+    const plain = (el.textContent || "").trim();
+    if (!plain && !el.querySelector("img")) {
+      el.innerHTML = "&nbsp;";
+    } else if (headingLvl >= 1 && headingLvl <= 4 && plain) {
+      const id = `docx-h-${++headingCounter}`;
+      el.id = id;
+      outline.push({ id, level: headingLvl, text: plain });
+    }
+
+    return el;
+  }
+
+  async function renderTable(tblEl) {
+    const table = document.createElement("table");
+    table.className = "docx-table";
+    const rows = qAllLocal(tblEl, "tr");
+
+    // Track vertical merge anchors per grid column
+    const activeVMerge = new Map();
+
+    for (let rIdx = 0; rIdx < rows.length; rIdx++) {
+      const tr = document.createElement("tr");
+      const cells = qAllLocal(rows[rIdx], "tc");
+      let colCursor = 0;
+
+      for (const tc of cells) {
+        const tcPr = qLocal(tc, "tcPr");
+        const gridSpanEl = tcPr ? qLocal(tcPr, "gridSpan") : null;
+        const span = Math.max(1, Number(attrVal(gridSpanEl, "val") || 1));
+        const vMergeEl = tcPr ? qLocal(tcPr, "vMerge") : null;
+
+        if (vMergeEl) {
+          const vmVal = attrVal(vMergeEl, "val");
+          if (vmVal !== "restart" && activeVMerge.has(colCursor)) {
+            const anchorTd = activeVMerge.get(colCursor);
+            anchorTd.rowSpan = (anchorTd.rowSpan || 1) + 1;
+            colCursor += span;
+            continue;
+          }
+        }
+
+        const td = document.createElement(rIdx === 0 ? "th" : "td");
+        if (span > 1) td.colSpan = span;
+
+        if (tcPr) {
+          const shd = qLocal(tcPr, "shd");
+          const fill = attrVal(shd, "fill");
+          if (fill && fill !== "auto" && /^[0-9a-fA-F]{6}$/.test(fill)) {
+            td.style.backgroundColor = `#${fill}`;
+          }
+        }
+
+        if (vMergeEl && (attrVal(vMergeEl, "val") || "restart") === "restart") {
+          activeVMerge.set(colCursor, td);
+        } else {
+          activeVMerge.delete(colCursor);
+        }
+
+        for (const child of tc.children) {
+          if (child.localName === "p") {
+            td.appendChild(await renderParagraph(child));
+          } else if (child.localName === "tbl") {
+            td.appendChild(await renderTable(child));
+          }
+        }
+
+        tr.appendChild(td);
+        colCursor += span;
+      }
+      table.appendChild(tr);
+    }
+    return table;
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "docx-container";
+  const page = document.createElement("article");
+  page.className = "docx-page";
+
+  // Optional header1
+  const headerXml = await zip.readXml("word/header1.xml");
+  if (headerXml) {
+    const hdrText = (headerXml.documentElement?.textContent || "").trim();
+    if (hdrText) {
+      const hdr = document.createElement("div");
+      hdr.className = "docx-header";
+      hdr.textContent = hdrText;
+      page.appendChild(hdr);
+    }
+  }
+
+  const bodyEl = docXml.getElementsByTagName("*")[0]
+    ? qLocal(docXml.documentElement, "body")
+    : null;
+
+  if (bodyEl) {
+    for (const node of bodyEl.children) {
+      if (node.localName === "p") {
+        page.appendChild(await renderParagraph(node));
+      } else if (node.localName === "tbl") {
+        page.appendChild(await renderTable(node));
+      }
+    }
+  }
+
+  // Optional footer1
+  const footerXml = await zip.readXml("word/footer1.xml");
+  if (footerXml) {
+    const ftrText = (footerXml.documentElement?.textContent || "").trim();
+    if (ftrText) {
+      const ftr = document.createElement("div");
+      ftr.className = "docx-footer";
+      ftr.textContent = ftrText;
+      page.appendChild(ftr);
+    }
+  }
+
+  wrapper.appendChild(page);
+  stageEl.innerHTML = "";
+  stageEl.appendChild(wrapper);
+
+  return {
+    outline,
+    dispose: () => zip.dispose()
+  };
+}
+
+/* === parsers/xlsx.js === */
+/**
+ * Interactive OOXML Spreadsheet (.xlsx) & Delimited (.csv/.tsv) Renderer
+ * Features multi-sheet tabs, Excel serial date formatting, merged cells,
+ * search filtering, numeric summary stats, and cell-range Markdown selection.
+ */
+
+function colLettersToIndex(letters) {
+  let col = 0;
+  for (let i = 0; i < letters.length; i++) {
+    col = col * 26 + (letters.toUpperCase().charCodeAt(i) - 64);
+  }
+  return col - 1;
+}
+function indexToColLetters(index) {
+  let n = index + 1;
+  let s = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    s = String.fromCharCode(65 + rem) + s;
+    n = Math.floor((n - 1) / 26);
+  }
+  return s;
+}
+
+function parseCellRef(ref) {
+  const m = /^([A-Za-z]+)(\d+)$/.exec(ref || "");
+  if (!m) return { r: 0, c: 0 };
+  return { c: colLettersToIndex(m[1]), r: Number(m[2]) - 1 };
+}
+
+function formatExcelDateSerial(serial) {
+  const utcDays = Math.floor(serial - 25569);
+  const ms = utcDays * 86400 * 1000;
+  const d = new Date(ms);
+  if (Number.isNaN(d.getTime())) return String(serial);
+  return d.toISOString().slice(0, 10);
+}
+
+function isDateNumFmt(numFmtId, code = "") {
+  if ((numFmtId >= 14 && numFmtId <= 22) || (numFmtId >= 45 && numFmtId <= 47)) {
+    return true;
+  }
+  if (!code) return false;
+  const cleaned = code.replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "");
+  return /[ymdhs]/i.test(cleaned) && !/[#0]/.test(cleaned);
+}
+function parseDelimitedText(text, delimiter = ",") {
+  const rows = [];
+  let row = [];
+  let field = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === delimiter) {
+      row.push(field);
+      field = "";
+    } else if (ch === "\n") {
+      row.push(field);
+      rows.push(row);
+      row = [];
+      field = "";
+    } else if (ch !== "\r") {
+      field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) {
+    row.push(field);
+    rows.push(row);
+  }
+  return rows;
+}
+
+async function parseXlsxWorkbook(bytes) {
+  const zip = await openZipArchive(bytes);
+  try {
+    const sharedStrings = [];
+    const ssXml = await zip.readXml("xl/sharedStrings.xml");
+    if (ssXml) {
+      for (const si of ssXml.getElementsByTagName("*")) {
+        if (si.localName !== "si") continue;
+        const parts = [];
+        for (const node of si.getElementsByTagName("*")) {
+          if (node.localName === "t") parts.push(node.textContent || "");
+        }
+        sharedStrings.push(parts.join(""));
+      }
+    }
+
+    // Styles: detect date formats
+    const customFmts = new Map();
+    const xfDateFlags = [];
+    const stylesXml = await zip.readXml("xl/styles.xml");
+    if (stylesXml) {
+      for (const nf of stylesXml.getElementsByTagName("*")) {
+        if (nf.localName === "numFmt") {
+          const id = Number(nf.getAttribute("numFmtId"));
+          const code = nf.getAttribute("formatCode") || "";
+          customFmts.set(id, code);
+        }
+      }
+      for (const cellXfs of stylesXml.getElementsByTagName("*")) {
+        if (cellXfs.localName === "cellXfs") {
+          for (const xf of cellXfs.children) {
+            if (xf.localName !== "xf") continue;
+            const nfId = Number(xf.getAttribute("numFmtId") || 0);
+            xfDateFlags.push(isDateNumFmt(nfId, customFmts.get(nfId)));
+          }
+        }
+      }
+    }
+
+    // Workbook relationships
+    const relMap = new Map();
+    const wbRels = await zip.readXml("xl/_rels/workbook.xml.rels");
+    if (wbRels) {
+      for (const rel of wbRels.getElementsByTagName("Relationship")) {
+        const id = rel.getAttribute("Id");
+        const target = rel.getAttribute("Target");
+        if (id && target) relMap.set(id, resolveRelPath("xl/workbook.xml", target));
+      }
+    }
+
+    const wbXml = await zip.readXml("xl/workbook.xml");
+    const sheets = [];
+    if (wbXml) {
+      let fallbackIdx = 1;
+      for (const sh of wbXml.getElementsByTagName("*")) {
+        if (sh.localName !== "sheet") continue;
+        const name = sh.getAttribute("name") || `Sheet${fallbackIdx}`;
+        let rId = null;
+        for (const a of sh.attributes) {
+          if (a.localName === "id") rId = a.value;
+        }
+        const sheetPath = (rId && relMap.get(rId)) || `xl/worksheets/sheet${fallbackIdx}.xml`;
+        fallbackIdx++;
+
+        const wsXml = await zip.readXml(sheetPath);
+        if (!wsXml) continue;
+
+        const grid = [];
+        let maxCol = 0;
+
+        for (const rowEl of wsXml.getElementsByTagName("*")) {
+          if (rowEl.localName !== "row") continue;
+          const rNum = Number(rowEl.getAttribute("r") || grid.length + 1) - 1;
+          while (grid.length <= rNum) grid.push([]);
+          const rowArr = grid[rNum];
+
+          let nextCol = 0;
+          for (const cEl of rowEl.children) {
+            if (cEl.localName !== "c") continue;
+            const ref = cEl.getAttribute("r");
+            const cIdx = ref ? parseCellRef(ref).c : nextCol;
+            nextCol = cIdx + 1;
+            if (cIdx + 1 > maxCol) maxCol = cIdx + 1;
+
+            const cType = cEl.getAttribute("t") || "";
+            const styleIdx = Number(cEl.getAttribute("s") || -1);
+            let val = "";
+
+            if (cType === "inlineStr") {
+              const parts = [];
+              for (const tNode of cEl.getElementsByTagName("*")) {
+                if (tNode.localName === "t") parts.push(tNode.textContent || "");
+              }
+              val = parts.join("");
+            } else {
+              let vText = "";
+              for (const sub of cEl.children) {
+                if (sub.localName === "v") vText = sub.textContent || "";
+              }
+              if (cType === "s") {
+                val = sharedStrings[Number(vText)] ?? vText;
+              } else if (cType === "b") {
+                val = vText === "1" ? "TRUE" : "FALSE";
+              } else if (cType === "str" || cType === "e") {
+                val = vText;
+              } else if (vText !== "") {
+                const num = Number(vText);
+                if (!Number.isNaN(num) && styleIdx >= 0 && xfDateFlags[styleIdx]) {
+                  val = formatExcelDateSerial(num);
+                } else if (!Number.isNaN(num) && String(num) !== vText && /\.\d{7,}/.test(vText)) {
+                  val = String(Number(num.toFixed(6)));
+                } else {
+                  val = vText;
+                }
+              }
+            }
+            rowArr[cIdx] = val;
+          }
+        }
+
+        // Normalize row widths
+        for (const r of grid) {
+          for (let c = 0; c < maxCol; c++) {
+            if (r[c] === undefined) r[c] = "";
+          }
+        }
+        sheets.push({ name, rows: grid, colCount: maxCol });
+      }
+    }
+    return sheets;
+  } finally {
+    zip.dispose();
+  }
+}
+async function renderSpreadsheet(bytes, format, filename, stageEl, options = {}) {
+  let sheets = [];
+  if (format === "csv") {
+    const text = new TextDecoder("utf-8").decode(bytes);
+    const sep = filename.toLowerCase().endsWith(".tsv") ? "\t" : ",";
+    const rows = parseDelimitedText(text, sep);
+    const colCount = rows.reduce((m, r) => Math.max(m, r.length), 0);
+    sheets = [{ name: filename, rows, colCount }];
+  } else {
+    sheets = await parseXlsxWorkbook(bytes);
+  }
+
+  if (!sheets.length) {
+    sheets = [{ name: "Sheet1", rows: [], colCount: 0 }];
+  }
+
+  let activeIdx = 0;
+  if (options.initialSheet) {
+    const found = sheets.findIndex((s) => s.name === options.initialSheet);
+    if (found >= 0) activeIdx = found;
+  }
+
+  let anchorCell = null;
+  let focusCell = null;
+  let filterQuery = "";
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "xlsx-wrapper";
+
+  const scrollArea = document.createElement("div");
+  scrollArea.className = "xlsx-grid-scroll";
+
+  const footer = document.createElement("div");
+  footer.className = "xlsx-footer";
+
+  const tabsEl = document.createElement("div");
+  tabsEl.className = "sheet-tabs";
+
+  const statsEl = document.createElement("div");
+  statsEl.className = "xlsx-stats";
+
+  footer.appendChild(tabsEl);
+  footer.appendChild(statsEl);
+  wrapper.appendChild(scrollArea);
+  wrapper.appendChild(footer);
+
+  function computeRange() {
+    if (!anchorCell || !focusCell) return null;
+    return {
+      r1: Math.min(anchorCell.r, focusCell.r),
+      r2: Math.max(anchorCell.r, focusCell.r),
+      c1: Math.min(anchorCell.c, focusCell.c),
+      c2: Math.max(anchorCell.c, focusCell.c)
+    };
+  }
+
+  function emitRangeSelection() {
+    const range = computeRange();
+    const sh = sheets[activeIdx];
+    if (!range || !sh) {
+      options.onSelectionChange?.(null);
+      return;
+    }
+    const mdLines = [];
+    const nums = [];
+    for (let r = range.r1; r <= range.r2; r++) {
+      const cells = [];
+      for (let c = range.c1; c <= range.c2; c++) {
+        const v = String(sh.rows[r]?.[c] ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+        cells.push(v);
+        const n = Number(v);
+        if (v !== "" && !Number.isNaN(n)) nums.push(n);
+      }
+      mdLines.push(`| ${cells.join(" | ")} |`);
+      if (r === range.r1) {
+        mdLines.push(`| ${cells.map(() => "---").join(" | ")} |`);
+      }
+    }
+
+    const refLabel = `${sh.name}!${indexToColLetters(range.c1)}${range.r1 + 1}:${indexToColLetters(range.c2)}${range.r2 + 1}`;
+    if (nums.length > 0) {
+      const sum = nums.reduce((a, b) => a + b, 0);
+      const avg = sum / nums.length;
+      statsEl.textContent = `${refLabel}  |  Count: ${nums.length}  Sum: ${Number(sum.toFixed(4))}  Avg: ${Number(avg.toFixed(4))}`;
+    } else {
+      statsEl.textContent = `${refLabel}  |  Selected ${(range.r2 - range.r1 + 1) * (range.c2 - range.c1 + 1)} cell(s)`;
+    }
+
+    options.onSelectionChange?.({
+      label: refLabel,
+      markdown: `### Selected Range \`${refLabel}\` (${filename})\n\n${mdLines.join("\n")}`
+    });
+  }
+
+  function renderActiveSheet() {
+    const sh = sheets[activeIdx];
+    const maxRenderRows = 1500;
+    const cols = Math.max(1, sh.colCount);
+    const q = filterQuery.trim().toLowerCase();
+
+    const table = document.createElement("table");
+    table.className = "xlsx-table";
+
+    const thead = document.createElement("thead");
+    const hr = document.createElement("tr");
+    const corner = document.createElement("th");
+    corner.className = "corner-hdr";
+    corner.textContent = "#";
+    hr.appendChild(corner);
+
+    for (let c = 0; c < cols; c++) {
+      const th = document.createElement("th");
+      th.textContent = indexToColLetters(c);
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    const range = computeRange();
+    let shownRows = 0;
+
+    for (let r = 0; r < sh.rows.length && shownRows < maxRenderRows; r++) {
+      const rowData = sh.rows[r] || [];
+      if (q && r > 0) {
+        const hit = rowData.some((cell) => String(cell ?? "").toLowerCase().includes(q));
+        if (!hit) continue;
+      }
+      shownRows++;
+
+      const tr = document.createElement("tr");
+      const rh = document.createElement("td");
+      rh.className = "row-hdr";
+      rh.textContent = String(r + 1);
+      tr.appendChild(rh);
+
+      for (let c = 0; c < cols; c++) {
+        const td = document.createElement("td");
+        const val = String(rowData[c] ?? "");
+        td.textContent = val;
+        if (val !== "" && !Number.isNaN(Number(val))) {
+          td.className = "num";
+        }
+        if (r === 0) {
+          td.style.fontWeight = "600";
+        }
+        if (
+          range &&
+          r >= range.r1 &&
+          r <= range.r2 &&
+          c >= range.c1 &&
+          c <= range.c2
+        ) {
+          td.classList.add("selected-cell");
+        }
+        td.addEventListener("click", (ev) => {
+          if (ev.shiftKey && anchorCell) {
+            focusCell = { r, c };
+          } else {
+            anchorCell = { r, c };
+            focusCell = { r, c };
+          }
+          renderActiveSheet();
+          emitRangeSelection();
+        });
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+
+    table.appendChild(tbody);
+    scrollArea.innerHTML = "";
+    scrollArea.appendChild(table);
+
+    if (!anchorCell) {
+      statsEl.textContent = `${sh.rows.length} rows × ${sh.colCount} cols${sh.rows.length > maxRenderRows ? ` (showing first ${maxRenderRows})` : ""} — Click & Shift+Click cells to quote to AI`;
+    }
+
+    // Sheet tabs
+    tabsEl.innerHTML = "";
+    sheets.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.className = `sheet-tab${idx === activeIdx ? " active" : ""}`;
+      btn.textContent = s.name;
+      btn.addEventListener("click", () => {
+        activeIdx = idx;
+        anchorCell = null;
+        focusCell = null;
+        options.onSelectionChange?.(null);
+        renderActiveSheet();
+      });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  stageEl.innerHTML = "";
+  stageEl.appendChild(wrapper);
+  renderActiveSheet();
+
+  return {
+    outline: sheets.map((s, idx) => ({
+      id: `sheet-${idx}`,
+      level: 1,
+      text: `${s.name} (${s.rows.length}r)`,
+      onSelect: () => {
+        activeIdx = idx;
+        renderActiveSheet();
+      }
+    })),
+    setFilter: (q) => {
+      filterQuery = q;
+      renderActiveSheet();
+    },
+    dispose: () => {}
+  };
+}
+
+/* === parsers/pptx.js === */
+/**
+ * OOXML Presentation (.pptx) Renderer
+ * Supports both Single-Slide Deck Mode (with ←/→ keyboard navigation & Speaker Notes)
+ * and Waterfall Storyboard Mode, preserving EMU geometry, colors, tables, and media.
+ */
+
+function findFirstLocal(root, localName) {
+  if (!root) return null;
+  for (const el of root.getElementsByTagName("*")) {
+    if (el.localName === localName) return el;
+  }
+  return null;
+}
+async function renderPptx(bytes, stageEl, options = {}) {
+  const zip = await openZipArchive(bytes);
+  const presXml = await zip.readXml("ppt/presentation.xml");
+  let slideCx = 12192000; // Default 16:9 EMU width
+  let slideCy = 6858000;
+
+  if (presXml) {
+    const sldSz = findFirstLocal(presXml, "sldSz");
+    if (sldSz) {
+      slideCx = Number(sldSz.getAttribute("cx") || slideCx);
+      slideCy = Number(sldSz.getAttribute("cy") || slideCy);
+    }
+  }
+  const aspectPct = Math.max(45, Math.min(80, (slideCy / slideCx) * 100));
+
+  const slidePaths = zip
+    .entries()
+    .filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
+    .sort((a, b) => {
+      const na = Number(a.match(/slide(\d+)\.xml/)[1]);
+      const nb = Number(b.match(/slide(\d+)\.xml/)[1]);
+      return na - nb;
+    });
+
+  const slidesData = [];
+
+  for (let i = 0; i < slidePaths.length; i++) {
+    const sPath = slidePaths[i];
+    const sXml = await zip.readXml(sPath);
+    if (!sXml) continue;
+
+    // Slide relationships for images
+    const relMap = new Map();
+    const relPath = `ppt/slides/_rels/${sPath.split("/").pop()}.rels`;
+    const rXml = await zip.readXml(relPath);
+    if (rXml) {
+      for (const rel of rXml.getElementsByTagName("Relationship")) {
+        const id = rel.getAttribute("Id");
+        const target = rel.getAttribute("Target");
+        if (id && target) relMap.set(id, resolveRelPath(sPath, target));
+      }
+    }
+
+    const shapes = [];
+    let slideTitle = "";
+
+    const spTree = findFirstLocal(sXml, "spTree");
+    if (spTree) {
+      for (const child of spTree.children) {
+        const ln = child.localName;
+        if (ln !== "sp" && ln !== "pic" && ln !== "graphicFrame") continue;
+
+        const xfrm = findFirstLocal(child, "xfrm");
+        const off = xfrm ? findFirstLocal(xfrm, "off") : null;
+        const ext = xfrm ? findFirstLocal(xfrm, "ext") : null;
+
+        const xPct = off ? (Number(off.getAttribute("x") || 0) / slideCx) * 100 : 6;
+        const yPct = off ? (Number(off.getAttribute("y") || 0) / slideCy) * 100 : 8 + shapes.length * 16;
+        const wPct = ext ? (Number(ext.getAttribute("cx") || 0) / slideCx) * 100 : 88;
+        const hPct = ext ? (Number(ext.getAttribute("cy") || 0) / slideCy) * 100 : 18;
+
+        const ph = findFirstLocal(child, "ph");
+        const phType = ph ? ph.getAttribute("type") || "" : "";
+        const isTitle = phType === "title" || phType === "ctrTitle";
+
+        if (ln === "pic") {
+          const blip = findFirstLocal(child, "blip");
+          let embedId = null;
+          if (blip) {
+            for (const a of blip.attributes) {
+              if (a.localName === "embed") embedId = a.value;
+            }
+          }
+          const mediaTarget = embedId ? relMap.get(embedId) : null;
+          const imgUrl = mediaTarget ? await zip.readBlobUrl(mediaTarget) : null;
+          if (imgUrl) {
+            shapes.push({ type: "image", xPct, yPct, wPct, hPct, imgUrl });
+          }
+          continue;
+        }
+
+        if (ln === "graphicFrame") {
+          const tbl = findFirstLocal(child, "tbl");
+          if (tbl) {
+            const rows = [];
+            for (const tr of tbl.children) {
+              if (tr.localName !== "tr") continue;
+              const cells = [];
+              for (const tc of tr.children) {
+                if (tc.localName !== "tc") continue;
+                cells.push((tc.textContent || "").trim());
+              }
+              rows.push(cells);
+            }
+            shapes.push({ type: "table", xPct, yPct, wPct, hPct, rows });
+          }
+          continue;
+        }
+
+        // Text shape (`sp`)
+        const paragraphs = [];
+        const txBody = findFirstLocal(child, "txBody");
+        if (txBody) {
+          for (const p of txBody.children) {
+            if (p.localName !== "p") continue;
+            const pPr = findFirstLocal(p, "pPr");
+            const lvl = Number(pPr?.getAttribute("lvl") || 0);
+            const algn = pPr?.getAttribute("algn") || "";
+            const hasBullet = Boolean(pPr && (findFirstLocal(pPr, "buChar") || findFirstLocal(pPr, "buAutoNum")));
+
+            const runs = [];
+            for (const r of p.children) {
+              if (r.localName !== "r") continue;
+              const rPr = findFirstLocal(r, "rPr");
+              const tEl = findFirstLocal(r, "t");
+              const txt = tEl?.textContent || "";
+              if (!txt) continue;
+
+              let hexColor = "";
+              const srgb = rPr ? findFirstLocal(rPr, "srgbClr") : null;
+              if (srgb?.getAttribute("val")) hexColor = `#${srgb.getAttribute("val")}`;
+
+              const szHundredths = Number(rPr?.getAttribute("sz") || 0);
+              runs.push({
+                text: txt,
+                bold: rPr?.getAttribute("b") === "1" || isTitle,
+                italic: rPr?.getAttribute("i") === "1",
+                fontSizePx: szHundredths > 0 ? Math.round((szHundredths / 100) * 0.95) : isTitle ? 24 : 14,
+                color: hexColor
+              });
+            }
+
+            const fullText = runs.map((r) => r.text).join("").trim();
+            if (fullText && !slideTitle) slideTitle = fullText;
+            if (runs.length) {
+              paragraphs.push({ lvl, algn, hasBullet, runs });
+            }
+          }
+        }
+
+        if (paragraphs.length) {
+          shapes.push({ type: "text", isTitle, xPct, yPct, wPct, hPct, paragraphs });
+        }
+      }
+    }
+
+    // Speaker notes
+    let notesText = "";
+    const notesXml = await zip.readXml(`ppt/notesSlides/notesSlide${i + 1}.xml`);
+    if (notesXml) {
+      const noteParts = [];
+      for (const t of notesXml.getElementsByTagName("*")) {
+        if (t.localName === "t") {
+          const v = (t.textContent || "").trim();
+          if (v && v !== String(i + 1)) noteParts.push(v);
+        }
+      }
+      notesText = noteParts.join(" ");
+    }
+
+    slidesData.push({
+      index: i + 1,
+      title: slideTitle || `Slide ${i + 1}`,
+      shapes,
+      notesText
+    });
+  }
+
+  let currentSlide = Math.max(
+    0,
+    Math.min(slidesData.length - 1, (options.initialSlide || 1) - 1)
+  );
+  let waterfallMode = false;
+
+  const container = document.createElement("div");
+  container.className = "pptx-layout";
+
+  function buildSlideCard(slide) {
+    const card = document.createElement("section");
+    card.className = "pptx-slide-card";
+    card.id = `pptx-slide-${slide.index}`;
+
+    const canvas = document.createElement("div");
+    canvas.className = "pptx-canvas";
+    canvas.style.paddingTop = `${aspectPct}%`;
+
+    for (const sh of slide.shapes) {
+      const box = document.createElement("div");
+      box.className = "pptx-shape";
+      box.style.left = `${Math.max(0, Math.min(96, sh.xPct))}%`;
+      box.style.top = `${Math.max(0, Math.min(96, sh.yPct))}%`;
+      box.style.width = `${Math.max(8, Math.min(100, sh.wPct))}%`;
+      box.style.maxHeight = `${Math.max(10, Math.min(100, sh.hPct + 8))}%`;
+
+      if (sh.type === "image") {
+        const img = document.createElement("img");
+        img.src = sh.imgUrl;
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.objectFit = "contain";
+        box.appendChild(img);
+      } else if (sh.type === "table") {
+        const tbl = document.createElement("table");
+        tbl.className = "docx-table";
+        sh.rows.forEach((r, ri) => {
+          const tr = document.createElement("tr");
+          r.forEach((cellText) => {
+            const td = document.createElement(ri === 0 ? "th" : "td");
+            td.textContent = cellText;
+            tr.appendChild(td);
+          });
+          tbl.appendChild(tr);
+        });
+        box.appendChild(tbl);
+      } else if (sh.type === "text") {
+        for (const p of sh.paragraphs) {
+          const pEl = document.createElement("div");
+          pEl.style.marginBottom = "4px";
+          pEl.style.paddingLeft = `${p.lvl * 16}px`;
+          if (p.algn === "ctr") pEl.style.textAlign = "center";
+          else if (p.algn === "r") pEl.style.textAlign = "right";
+
+          if (p.hasBullet && !sh.isTitle) {
+            const b = document.createElement("span");
+            b.textContent = "• ";
+            pEl.appendChild(b);
+          }
+
+          for (const run of p.runs) {
+            const sp = document.createElement("span");
+            sp.textContent = run.text;
+            sp.style.fontSize = `${run.fontSizePx}px`;
+            if (run.bold) sp.style.fontWeight = "700";
+            if (run.italic) sp.style.fontStyle = "italic";
+            if (run.color) sp.style.color = run.color;
+            pEl.appendChild(sp);
+          }
+          box.appendChild(pEl);
+        }
+      }
+
+      canvas.appendChild(box);
+    }
+
+    card.appendChild(canvas);
+    if (slide.notesText) {
+      const notes = document.createElement("div");
+      notes.className = "pptx-notes";
+      notes.textContent = `Speaker Notes: ${slide.notesText}`;
+      card.appendChild(notes);
+    }
+    return card;
+  }
+
+  function renderView() {
+    container.innerHTML = "";
+    if (!slidesData.length) {
+      const empty = document.createElement("div");
+      empty.textContent = "Presentation contains no slides.";
+      container.appendChild(empty);
+      return;
+    }
+
+    if (waterfallMode) {
+      for (const s of slidesData) {
+        container.appendChild(buildSlideCard(s));
+      }
+    } else {
+      container.appendChild(buildSlideCard(slidesData[currentSlide]));
+    }
+
+    const nav = document.createElement("div");
+    nav.className = "pptx-nav-bar";
+
+    if (!waterfallMode) {
+      const prevBtn = document.createElement("button");
+      prevBtn.className = "btn";
+      prevBtn.textContent = "← Prev";
+      prevBtn.disabled = currentSlide === 0;
+      prevBtn.onclick = () => {
+        if (currentSlide > 0) {
+          currentSlide--;
+          renderView();
+        }
+      };
+
+      const indicator = document.createElement("span");
+      indicator.style.fontWeight = "600";
+      indicator.textContent = `Slide ${currentSlide + 1} / ${slidesData.length}`;
+
+      const nextBtn = document.createElement("button");
+      nextBtn.className = "btn";
+      nextBtn.textContent = "Next →";
+      nextBtn.disabled = currentSlide >= slidesData.length - 1;
+      nextBtn.onclick = () => {
+        if (currentSlide < slidesData.length - 1) {
+          currentSlide++;
+          renderView();
+        }
+      };
+
+      nav.appendChild(prevBtn);
+      nav.appendChild(indicator);
+      nav.appendChild(nextBtn);
+    }
+
+    const modeBtn = document.createElement("button");
+    modeBtn.className = `btn${waterfallMode ? " active" : ""}`;
+    modeBtn.textContent = waterfallMode ? "Single Slide Mode" : "Waterfall All Slides";
+    modeBtn.onclick = () => {
+      waterfallMode = !waterfallMode;
+      renderView();
+    };
+    nav.appendChild(modeBtn);
+    container.appendChild(nav);
+  }
+
+  const keyHandler = (ev) => {
+    if (waterfallMode || ev.target?.tagName === "INPUT") return;
+    if (ev.key === "ArrowRight" && currentSlide < slidesData.length - 1) {
+      currentSlide++;
+      renderView();
+    } else if (ev.key === "ArrowLeft" && currentSlide > 0) {
+      currentSlide--;
+      renderView();
+    }
+  };
+  window.addEventListener("keydown", keyHandler);
+
+  stageEl.innerHTML = "";
+  stageEl.appendChild(container);
+  renderView();
+
+  return {
+    outline: slidesData.map((s, idx) => ({
+      id: `pptx-slide-${s.index}`,
+      level: 1,
+      text: `${s.index}. ${s.title}`,
+      onSelect: () => {
+        currentSlide = idx;
+        renderView();
+        if (waterfallMode) {
+          document.getElementById(`pptx-slide-${s.index}`)?.scrollIntoView({ behavior: "smooth" });
+        }
+      }
+    })),
+    dispose: () => {
+      window.removeEventListener("keydown", keyHandler);
+      zip.dispose();
+    }
+  };
+}
+
+/* === parsers/pdf.js === */
+/**
+ * Smart PDF Inspector & Antigravity Native Side-Pane Bridge
+ * Extracts document metadata, page count, and readable text excerpts offline,
+ * and bridges directly to Antigravity's native PDF tab (`toggle-aux-pane`).
+ */
+async function renderPdf(bytes, fileInfo, stageEl, bridge) {
+  const latin = new TextDecoder("iso-8859-1").decode(bytes);
+  const pageMatches = latin.match(/\/Type\s*\/Page\b/g);
+  const pageCount = pageMatches ? pageMatches.length : 1;
+
+  // Extract literal PDF text strings `(Hello)` where uncompressed
+  const snippets = [];
+  const tjRegex = /\(([^()\\]{3,160})\)\s*Tj/g;
+  let m;
+  while ((m = tjRegex.exec(latin)) !== null && snippets.length < 60) {
+    const clean = m[1].replace(/[^\x20-\x7E\u4e00-\u9fa5]/g, "").trim();
+    if (clean.length >= 3) snippets.push(clean);
+  }
+
+  const wrap = document.createElement("div");
+  wrap.className = "docx-container";
+
+  const card = document.createElement("article");
+  card.className = "docx-page";
+
+  const title = document.createElement("h2");
+  title.textContent = fileInfo?.name || "PDF Document";
+  card.appendChild(title);
+
+  const meta = document.createElement("p");
+  meta.style.color = "var(--text-secondary)";
+  meta.textContent = `Pages: ~${pageCount}  •  Size: ${((bytes.byteLength || 0) / 1024).toFixed(1)} KB`;
+  card.appendChild(meta);
+
+  if (fileInfo?.uri && !bridge?.standalone) {
+    const nativeBtn = document.createElement("button");
+    nativeBtn.className = "btn btn-primary";
+    nativeBtn.style.margin = "8px 0 16px";
+    nativeBtn.textContent = "Open Full Vector PDF in Native Antigravity Tab ↗";
+    nativeBtn.onclick = async () => {
+      try {
+        await bridge.openNativeFileView(fileInfo.uri);
+      } catch {
+        // Fallback no-op if surface has no aux pane
+      }
+    };
+    card.appendChild(nativeBtn);
+  }
+
+  const sub = document.createElement("h3");
+  sub.textContent = "Extracted Text Preview";
+  card.appendChild(sub);
+
+  const body = document.createElement("p");
+  body.textContent =
+    snippets.length > 0
+      ? snippets.join(" ")
+      : "Compressed PDF stream loaded. Click the button above to open full vector rendering in Antigravity's native file tab, or select sections to reference in chat.";
+  card.appendChild(body);
+
+  wrap.appendChild(card);
+  stageEl.innerHTML = "";
+  stageEl.appendChild(wrap);
+
+  return {
+    outline: [{ id: "pdf-top", level: 1, text: `PDF (${pageCount} page(s))` }],
+    dispose: () => {}
+  };
+}
+
+/* === main.js === */
+/**
+ * Main Application Controller for Antigravity Office & Document Preview
+ */
+
+
+
+
+
+
+const bridge = new McpAppBridge({ name: "office-preview", version: "1.0.0" });
+
+const state = {
+  currentFile: null,
+  loadedResourceUri: "",
+  loadingResourceUri: "",
+  isFileViewerMode: false,
+  workspaceDir: "",
+  workspaceFiles: [],
+  recentFiles: [],
+  outline: [],
+  drawerTab: "outline",
+  drawerOpen: false,
+  paperMode: true,
+  zoom: 100,
+  selectedContext: null,
+  activeViewer: null,
+  watchTimer: null
+};
+
+const els = {
+  btnSidebar: document.getElementById("btn-sidebar"),
+  fileBadge: document.getElementById("file-badge"),
+  extPill: document.getElementById("ext-pill"),
+  fileTitle: document.getElementById("file-title"),
+  searchInput: document.getElementById("search-input"),
+  btnPaper: document.getElementById("btn-paper"),
+  btnZoomOut: document.getElementById("btn-zoom-out"),
+  btnZoomReset: document.getElementById("btn-zoom-reset"),
+  btnZoomIn: document.getElementById("btn-zoom-in"),
+  btnRefresh: document.getElementById("btn-refresh"),
+  sideDrawer: document.getElementById("side-drawer"),
+  tabFiles: document.getElementById("tab-files"),
+  tabOutline: document.getElementById("tab-outline"),
+  drawerList: document.getElementById("drawer-list"),
+  stage: document.getElementById("viewer-stage"),
+  selectionBar: document.getElementById("selection-bar"),
+  selectionLabel: document.getElementById("selection-label"),
+  btnAttachContext: document.getElementById("btn-attach-context"),
+  btnAskAi: document.getElementById("btn-ask-ai"),
+  toast: document.getElementById("toast")
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  els.toast.textContent = msg;
+  els.toast.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => els.toast.classList.remove("visible"), 2600);
+}
+
+function applyVisualPrefs() {
+  document.documentElement.setAttribute("data-paper", state.paperMode ? "true" : "false");
+  els.btnPaper.classList.toggle("active", state.paperMode);
+  els.btnZoomReset.textContent = `${state.zoom}%`;
+  const page = els.stage.querySelector(".docx-page, .pptx-slide-card");
+  if (page) {
+    page.style.zoom = `${state.zoom}%`;
+  }
+}
+
+function setSelectionPayload(payload) {
+  state.selectedContext = payload;
+  const canAttach = Boolean(
+    payload && (bridge.hostCapabilities?.updateModelContext || bridge.hostCapabilities?.message || bridge.standalone)
+  );
+  els.selectionBar.classList.toggle("hidden", !canAttach);
+  if (payload) {
+    els.selectionLabel.textContent = `Selected: ${payload.label}`;
+  }
+}
+
+// Listen for text selection in Word / PPT / PDF views
+document.addEventListener("selectionchange", () => {
+  if (state.currentFile?.format === "xlsx" || state.currentFile?.format === "csv") return;
+  const sel = window.getSelection();
+  const txt = (sel?.toString() || "").trim();
+  if (txt.length >= 4 && state.currentFile) {
+    setSelectionPayload({
+      label: `${txt.slice(0, 38)}${txt.length > 38 ? "…" : ""}`,
+      markdown: `> Excerpt from \`${state.currentFile.name}\`:\n>\n> ${txt.replace(/\n/g, "\n> ")}`
+    });
+  }
+});
+
+function renderDrawer() {
+  els.sideDrawer.classList.toggle("hidden", !state.drawerOpen);
+  els.btnSidebar.classList.toggle("active", state.drawerOpen);
+  els.tabFiles.style.display = state.isFileViewerMode ? "none" : "";
+  if (state.isFileViewerMode && state.drawerTab !== "outline") {
+    state.drawerTab = "outline";
+  }
+  els.tabFiles.classList.toggle("active", state.drawerTab === "files");
+  els.tabOutline.classList.toggle("active", state.drawerTab === "outline");
+
+  els.drawerList.innerHTML = "";
+
+  if (state.drawerTab === "outline") {
+    if (!state.outline.length) {
+      const empty = document.createElement("div");
+      empty.style.padding = "12px 8px";
+      empty.style.color = "var(--text-secondary)";
+      empty.textContent = "No headings or sections detected.";
+      els.drawerList.appendChild(empty);
+      return;
+    }
+    for (const item of state.outline) {
+      const btn = document.createElement("button");
+      btn.className = "drawer-item";
+      btn.style.paddingLeft = `${8 + ((item.level || 1) - 1) * 12}px`;
+      const span = document.createElement("span");
+      span.className = "name";
+      span.textContent = item.text;
+      btn.appendChild(span);
+      btn.onclick = () => {
+        if (item.onSelect) {
+          item.onSelect();
+        } else if (item.id) {
+          document.getElementById(item.id)?.scrollIntoView({ behavior: "smooth" });
+        }
+      };
+      els.drawerList.appendChild(btn);
+    }
+    return;
+  }
+
+  // Files tab
+  const combined = [...state.workspaceFiles];
+  for (const rf of state.recentFiles) {
+    if (!combined.some((w) => w.path === rf.path)) combined.push(rf);
+  }
+
+  if (!combined.length) {
+    const empty = document.createElement("div");
+    empty.style.padding = "12px 8px";
+    empty.style.color = "var(--text-secondary)";
+    empty.textContent = "No Office files in workspace yet. Drag & drop any file into the viewer.";
+    els.drawerList.appendChild(empty);
+    return;
+  }
+
+  for (const f of combined) {
+    const btn = document.createElement("button");
+    btn.className = `drawer-item${state.currentFile?.path === f.path ? " active" : ""}`;
+    const pill = document.createElement("span");
+    pill.className = `ext-pill ext-${f.format || "docx"}`;
+    pill.style.fontSize = "9px";
+    pill.style.padding = "1px 4px";
+    pill.style.borderRadius = "3px";
+    pill.style.color = "#fff";
+    pill.textContent = (f.format || "doc").toUpperCase();
+
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "name";
+    nameSpan.textContent = f.name;
+    nameSpan.title = f.path;
+
+    btn.appendChild(pill);
+    btn.appendChild(nameSpan);
+    btn.onclick = () => openRemotePath(f.path);
+    els.drawerList.appendChild(btn);
+  }
+}
+
+async function fetchFullBytesFromServer(pathStr, inlineB64 = null) {
+  if (inlineB64) {
+    return base64ToUint8Array(inlineB64);
+  }
+  const chunks = [];
+  let offset = 0;
+  let total = 0;
+  while (true) {
+    const res = await bridge.callServerTool("app_read_file_chunk", {
+      path: pathStr,
+      offset,
+      length: 524288
+    });
+    const sc = res?.structuredContent;
+    if (!sc || typeof sc.base64 !== "string") {
+      throw new Error("Failed to stream document bytes from MCP server.");
+    }
+    const part = base64ToUint8Array(sc.base64);
+    chunks.push(part);
+    total += part.byteLength;
+    offset += sc.bytesRead;
+    if (sc.eof || sc.bytesRead === 0) break;
+  }
+  const merged = new Uint8Array(total);
+  let pos = 0;
+  for (const c of chunks) {
+    merged.set(c, pos);
+    pos += c.byteLength;
+  }
+  return merged;
+}
+
+async function renderDocumentBytes(bytes, fileMeta, focus = {}) {
+  state.activeViewer?.dispose?.();
+  state.activeViewer = null;
+  setSelectionPayload(null);
+
+  state.currentFile = fileMeta;
+  els.fileBadge.style.display = "inline-flex";
+  els.extPill.className = `ext-pill ext-${fileMeta.format}`;
+  els.extPill.textContent = fileMeta.format.toUpperCase();
+  els.fileTitle.textContent = fileMeta.name;
+  els.fileTitle.title = fileMeta.path || fileMeta.name;
+
+  const fmt = fileMeta.format;
+  let viewer;
+  if (fmt === "docx") {
+    viewer = await renderDocx(bytes, els.stage);
+  } else if (fmt === "xlsx" || fmt === "csv") {
+    viewer = await renderSpreadsheet(bytes, fmt, fileMeta.name, els.stage, {
+      initialSheet: focus.sheet,
+      onSelectionChange: (sel) => setSelectionPayload(sel)
+    });
+  } else if (fmt === "pptx") {
+    viewer = await renderPptx(bytes, els.stage, { initialSlide: focus.slide });
+  } else if (fmt === "pdf") {
+    viewer = await renderPdf(bytes, fileMeta, els.stage, bridge);
+  } else {
+    throw new Error(`Unsupported format: ${fmt}`);
+  }
+
+  state.activeViewer = viewer;
+  state.outline = viewer.outline || [];
+  applyVisualPrefs();
+  renderDrawer();
+  startLiveWatcher();
+}
+
+async function openRemotePath(filePath, focus = {}) {
+  if (bridge.standalone) return;
+  try {
+    els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Loading ${filePath}…</div>`;
+    const res = await bridge.callServerTool("preview_office_file", {
+      path: filePath,
+      ...(focus.sheet ? { sheet: focus.sheet } : {}),
+      ...(focus.slide ? { slide: focus.slide } : {})
+    });
+    if (res?.structuredContent) {
+      await handleStructuredResult(res.structuredContent);
+    }
+  } catch (err) {
+    showToast(err.message || "Failed to open file");
+  }
+}
+
+async function handleLocalDroppedFile(file) {
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  const map = {
+    docx: "docx",
+    xlsx: "xlsx",
+    xls: "xlsx",
+    csv: "csv",
+    tsv: "csv",
+    pptx: "pptx",
+    pdf: "pdf"
+  };
+  const format = map[ext];
+  if (!format) {
+    showToast(`Unsupported file: .${ext}`);
+    return;
+  }
+  const buf = new Uint8Array(await file.arrayBuffer());
+  await renderDocumentBytes(buf, {
+    path: "",
+    name: file.name,
+    format,
+    size: file.size,
+    mtimeMs: file.lastModified
+  });
+}
+
+function renderBrowserHome() {
+  els.fileBadge.style.display = "none";
+  const home = document.createElement("div");
+  home.className = "home-screen";
+
+  home.innerHTML = `
+    <h2 style="margin:0 0 6px;font-size:17px;">Antigravity Office & Document Preview</h2>
+    <p style="margin:0 0 16px;color:var(--text-secondary);">
+      100% offline sandboxed viewer for <strong>.docx</strong>, <strong>.xlsx</strong>, <strong>.csv</strong>, <strong>.pptx</strong>, and <strong>.pdf</strong>.
+    </p>
+    <div class="path-bar">
+      <input id="home-path-input" class="path-input" placeholder="Paste local file path (e.g. D:\\report.docx or ~/metrics.xlsx)…" />
+      <button id="home-open-btn" class="btn btn-primary">Open File</button>
+    </div>
+    <div id="home-drop-zone" class="drop-zone">
+      <div style="font-weight:600;margin-bottom:4px;">Drop any Office or PDF file here, or click to browse</div>
+      <div style="font-size:11.5px;color:var(--text-secondary);">Zero cloud upload — parsed locally inside isolated iframe</div>
+      <input id="home-file-picker" type="file" accept=".docx,.xlsx,.xls,.csv,.tsv,.pptx,.pdf" style="display:none;" />
+    </div>
+    <div id="home-quick-list"></div>
+  `;
+
+  els.stage.innerHTML = "";
+  els.stage.appendChild(home);
+
+  const pathInput = home.querySelector("#home-path-input");
+  const openBtn = home.querySelector("#home-open-btn");
+  const dropZone = home.querySelector("#home-drop-zone");
+  const picker = home.querySelector("#home-file-picker");
+  const quickList = home.querySelector("#home-quick-list");
+
+  openBtn.onclick = () => {
+    const v = pathInput.value.trim();
+    if (v) openRemotePath(v);
+  };
+  pathInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && pathInput.value.trim()) openRemotePath(pathInput.value.trim());
+  });
+
+  dropZone.onclick = () => picker.click();
+  picker.onchange = () => {
+    if (picker.files?.[0]) handleLocalDroppedFile(picker.files[0]);
+  };
+
+  const items = state.workspaceFiles.length ? state.workspaceFiles : state.recentFiles;
+  if (items.length) {
+    const hdr = document.createElement("div");
+    hdr.style.fontWeight = "600";
+    hdr.style.marginBottom = "6px";
+    hdr.textContent = state.workspaceFiles.length ? "Workspace Documents" : "Recently Opened";
+    quickList.appendChild(hdr);
+
+    for (const item of items.slice(0, 10)) {
+      const row = document.createElement("button");
+      row.className = "drawer-item";
+      row.innerHTML = `<span class="ext-pill ext-${item.format}" style="font-size:9px;padding:1px 5px;border-radius:3px;color:#fff;">${item.format.toUpperCase()}</span><span class="name">${item.name}</span><span style="color:var(--text-tertiary);font-size:11px;">${(item.size / 1024).toFixed(1)} KB</span>`;
+      row.onclick = () => openRemotePath(item.path);
+      quickList.appendChild(row);
+    }
+  }
+}
+
+function inferFormatFromName(fileName = "") {
+  const ext = (String(fileName).split(".").pop() || "").toLowerCase();
+  const map = {
+    docx: "docx",
+    xlsx: "xlsx",
+    xls: "xlsx",
+    csv: "csv",
+    tsv: "csv",
+    pptx: "pptx",
+    pdf: "pdf"
+  };
+  return map[ext] || "docx";
+}
+
+async function openAntigravityFileResource(fileObj) {
+  const resourceUri = fileObj?.resourceUri || "";
+  const fileName = fileObj?.name || "Document";
+  if (!resourceUri) return;
+  if (state.loadedResourceUri === resourceUri || state.loadingResourceUri === resourceUri) {
+    return;
+  }
+  state.loadingResourceUri = resourceUri;
+  state.isFileViewerMode = true;
+  state.drawerTab = "outline";
+  els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Rendering ${fileName}…</div>`;
+
+  try {
+    const res = await bridge.readHostResource(resourceUri);
+    const item = Array.isArray(res?.contents) ? res.contents[0] : res;
+    if (!item) {
+      throw new Error("Empty resource response from host.");
+    }
+    let bytes;
+    if (typeof item.blob === "string" && item.blob.length > 0) {
+      bytes = base64ToUint8Array(item.blob);
+    } else if (typeof item.text === "string") {
+      bytes = new TextEncoder().encode(item.text);
+    } else {
+      throw new Error("Resource did not contain binary blob or text content.");
+    }
+
+    const format =
+      fileObj.format && fileObj.format !== "unknown"
+        ? fileObj.format
+        : inferFormatFromName(fileName);
+
+    state.loadedResourceUri = resourceUri;
+    await renderDocumentBytes(bytes, {
+      path: "",
+      uri: resourceUri,
+      name: fileName,
+      format,
+      size: bytes.byteLength,
+      mtimeMs: Date.now()
+    });
+  } catch (err) {
+    state.loadedResourceUri = "";
+    els.stage.innerHTML = `<div style="padding:24px;color:#ef4444;">Failed to load ${fileName}: ${err.message || err}</div>`;
+  } finally {
+    state.loadingResourceUri = "";
+  }
+}
+
+async function handleStructuredResult(sc) {
+  if (!sc) return;
+  if (Array.isArray(sc.workspaceFiles)) state.workspaceFiles = sc.workspaceFiles;
+  if (Array.isArray(sc.recentFiles)) state.recentFiles = sc.recentFiles;
+  if (sc.preferences) {
+    if (typeof sc.preferences.paperMode === "boolean") state.paperMode = sc.preferences.paperMode;
+    if (typeof sc.preferences.zoom === "number") state.zoom = sc.preferences.zoom;
+  }
+
+  if (sc.mode === "antigravity_file" && sc.file?.resourceUri) {
+    await openAntigravityFileResource(sc.file);
+    return;
+  }
+
+  state.isFileViewerMode = false;
+  if (sc.mode === "document" && sc.file) {
+    const bytes = await fetchFullBytesFromServer(sc.file.path, sc.file.inlineBase64);
+    await renderDocumentBytes(bytes, sc.file, sc.focus || {});
+  } else {
+    state.drawerTab = "files";
+    state.drawerOpen = state.workspaceFiles.length > 0;
+    renderDrawer();
+    renderBrowserHome();
+  }
+}
+
+function startLiveWatcher() {
+  clearInterval(state.watchTimer);
+  if (!state.currentFile?.path || bridge.standalone) return;
+
+  state.watchTimer = setInterval(async () => {
+    try {
+      const res = await bridge.callServerTool("app_stat_file", {
+        path: state.currentFile.path
+      });
+      const st = res?.structuredContent;
+      if (st?.exists && st.mtimeMs && st.mtimeMs > state.currentFile.mtimeMs) {
+        const bytes = await fetchFullBytesFromServer(state.currentFile.path, null);
+        await renderDocumentBytes(bytes, {
+          ...state.currentFile,
+          size: st.size,
+          mtimeMs: st.mtimeMs
+        });
+        showToast("Auto-reloaded latest AI edits");
+      }
+    } catch {
+      // Ignore transient stat error
+    }
+  }, 2800);
+}
+
+// Global drag & drop anywhere on stage
+window.addEventListener("dragover", (e) => e.preventDefault());
+window.addEventListener("drop", (e) => {
+  e.preventDefault();
+  if (e.dataTransfer?.files?.[0]) {
+    handleLocalDroppedFile(e.dataTransfer.files[0]);
+  }
+});
+
+// Toolbar bindings
+els.btnSidebar.onclick = () => {
+  state.drawerOpen = !state.drawerOpen;
+  renderDrawer();
+};
+els.tabFiles.onclick = () => {
+  state.drawerTab = "files";
+  renderDrawer();
+};
+els.tabOutline.onclick = () => {
+  state.drawerTab = "outline";
+  renderDrawer();
+};
+els.btnPaper.onclick = () => {
+  state.paperMode = !state.paperMode;
+  applyVisualPrefs();
+  if (!bridge.standalone) {
+    bridge.callServerTool("app_update_preferences", { paperMode: state.paperMode }).catch(() => {});
+  }
+};
+els.btnZoomOut.onclick = () => {
+  state.zoom = Math.max(60, state.zoom - 10);
+  applyVisualPrefs();
+};
+els.btnZoomIn.onclick = () => {
+  state.zoom = Math.min(180, state.zoom + 10);
+  applyVisualPrefs();
+};
+els.btnZoomReset.onclick = () => {
+  state.zoom = 100;
+  applyVisualPrefs();
+};
+els.btnRefresh.onclick = () => {
+  if (state.loadedResourceUri && state.currentFile) {
+    const prevUri = state.loadedResourceUri;
+    state.loadedResourceUri = "";
+    openAntigravityFileResource({
+      name: state.currentFile.name,
+      resourceUri: prevUri,
+      format: state.currentFile.format
+    });
+  } else if (state.currentFile?.path) {
+    openRemotePath(state.currentFile.path);
+  }
+};
+
+els.searchInput.addEventListener("input", () => {
+  const q = els.searchInput.value;
+  if (state.activeViewer?.setFilter) {
+    state.activeViewer.setFilter(q);
+  }
+});
+
+els.btnAttachContext.onclick = async () => {
+  if (!state.selectedContext) return;
+  try {
+    await bridge.updateModelContext(state.selectedContext.markdown, {
+      file: state.currentFile?.path,
+      label: state.selectedContext.label
+    });
+    showToast("Attached selection to your next chat message");
+  } catch (err) {
+    showToast(err.message || "Context attachment unavailable");
+  }
+};
+
+els.btnAskAi.onclick = async () => {
+  if (!state.selectedContext) return;
+  try {
+    await bridge.sendMessage(
+      `${state.selectedContext.markdown}\n\nPlease analyze or summarize this selected section.`
+    );
+    showToast("Sent selection to conversation");
+  } catch (err) {
+    showToast(err.message || "Direct message unavailable on this surface");
+  }
+};
+
+// Register MCP App handlers BEFORE connect() per official guideline
+bridge.ontoolinput = ({ arguments: args }) => {
+  if (args?.file?.resourceUri) {
+    openAntigravityFileResource(args.file);
+    return;
+  }
+  if (args?.path) {
+    els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Opening ${args.path}…</div>`;
+  }
+};
+
+bridge.ontoolresult = (result) => {
+  if (result?.structuredContent) {
+    handleStructuredResult(result.structuredContent).catch((err) => {
+      els.stage.innerHTML = `<div style="padding:24px;color:#ef4444;">Failed to render document: ${err.message}</div>`;
+    });
+  }
+};
+
+(async () => {
+  renderBrowserHome();
+  await bridge.connect();
+  applyVisualPrefs();
+})();
+
+})();
+
+</script>
+</body>
+</html>

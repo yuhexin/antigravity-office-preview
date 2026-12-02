@@ -1,0 +1,5 @@
+Feature,Status,OfflineSafe,BanRisk
+Word (.docx) Preview,Ready,true,None
+Excel (.xlsx/.csv) Grid,Ready,true,None
+PowerPoint (.pptx) Slides,Ready,true,None
+Selection to AI Context,Ready,true,None

@@ -1,0 +1,51 @@
+{
+  "name": "antigravity-office-preview",
+  "version": "1.0.0",
+  "description": "Native offline Office (.docx, .xlsx, .csv, .pptx) & PDF previewer MCP App plugin for Google Antigravity.",
+  "type": "module",
+  "license": "MIT",
+  "author": "yuhexin (https://github.com/yuhexin)",
+  "homepage": "https://github.com/yuhexin/antigravity-office-preview",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yuhexin/antigravity-office-preview.git"
+  },
+  "keywords": [
+    "google-antigravity",
+    "antigravity-plugin",
+    "mcp",
+    "mcp-app",
+    "office-preview",
+    "docx",
+    "xlsx",
+    "pptx",
+    "pdf"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "office-preview-server": "./dist/server.mjs"
+  },
+  "scripts": {
+    "build": "node scripts/bundle-singlefile.mjs && npm run build:server",
+    "build:web": "node scripts/bundle-singlefile.mjs",
+    "build:server": "node --check dist/server.mjs",
+    "build:vite": "vite build && esbuild src/server/index.ts --bundle --platform=node --format=esm --outfile=dist/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node tests/mcp-server.test.mjs",
+    "test:win": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/smoke-test.ps1"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.2.0",
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.0",
+    "vite": "^6.1.0",
+    "vite-plugin-singlefile": "^2.2.0"
+  }
+}
