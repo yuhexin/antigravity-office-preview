@@ -1,37 +1,97 @@
 /**
- * High-fidelity OOXML Word (.docx) Parser & DOM Renderer
- * Supports headings + TOC anchors, run formatting, lists, merged tables,
- * cell shading, headers/footers, hyperlinks, and embedded media blobs.
+ * OOXML Word (.docx) Parser & DOM Renderer
+ * Supports headings + TOC anchors, numbering.xml ordered/bullet lists,
+ * theme1.xml colors, run formatting, merged tables, textboxes, headers/footers,
+ * hyperlinks via host openLink, and embedded media blobs.
  */
 
-import { openZipArchive, resolveRelPath } from "../zip.js";
+import {
+  openZipArchive,
+  resolveRelPath,
+  parseRelsXml,
+  parseThemeColorScheme,
+  qLocal,
+  qAllLocal,
+  attrVal
+} from "../zip.js";
 
-function qLocal(node, localName) {
-  if (!node || !node.children) return null;
-  for (const child of node.children) {
-    if (child.localName === localName) return child;
-  }
-  return null;
-}
-
-function qAllLocal(node, localName) {
-  const out = [];
-  if (!node || !node.children) return out;
-  for (const child of node.children) {
-    if (child.localName === localName) out.push(child);
+function toRoman(num) {
+  const map = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
+    [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+    [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+  ];
+  let n = Math.max(1, num);
+  let out = "";
+  for (const [val, sym] of map) {
+    while (n >= val) {
+      out += sym;
+      n -= val;
+    }
   }
   return out;
 }
 
-function attrVal(el, name) {
-  if (!el || !el.attributes) return null;
-  for (const a of el.attributes) {
-    if (a.localName === name || a.name === name) return a.value;
+function toAlpha(num) {
+  let n = Math.max(1, num);
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(97 + rem) + out;
+    n = Math.floor((n - 1) / 26);
   }
-  return null;
+  return out;
 }
 
-export async function renderDocx(bytes, stageEl) {
+function formatNumberMarker(numFmt, count, lvlText = "%1.") {
+  if (numFmt === "bullet" || !numFmt) return "• ";
+  let formatted = String(count);
+  if (numFmt === "lowerLetter") formatted = toAlpha(count);
+  else if (numFmt === "upperLetter") formatted = toAlpha(count).toUpperCase();
+  else if (numFmt === "lowerRoman") formatted = toRoman(count).toLowerCase();
+  else if (numFmt === "upperRoman") formatted = toRoman(count);
+
+  if (lvlText && /%\d+/.test(lvlText)) {
+    return `${lvlText.replace(/%\d+/g, formatted)} `;
+  }
+  return `${formatted}. `;
+}
+
+function parseNumbering(numberingXml) {
+  const abstractMap = new Map();
+  const numMap = new Map();
+  if (!numberingXml) return { abstractMap, numMap };
+
+  for (const node of numberingXml.getElementsByTagName("*")) {
+    if (node.localName === "abstractNum") {
+      const absId = attrVal(node, "abstractNumId");
+      if (!absId) continue;
+      const levels = new Map();
+      for (const lvlEl of qAllLocal(node, "lvl")) {
+        const ilvl = Number(attrVal(lvlEl, "ilvl") || 0);
+        const startEl = qLocal(lvlEl, "start");
+        const numFmtEl = qLocal(lvlEl, "numFmt");
+        const lvlTextEl = qLocal(lvlEl, "lvlText");
+        levels.set(ilvl, {
+          start: Number(attrVal(startEl, "val") || 1),
+          numFmt: attrVal(numFmtEl, "val") || "bullet",
+          lvlText: attrVal(lvlTextEl, "val") || "%1."
+        });
+      }
+      abstractMap.set(absId, levels);
+    } else if (node.localName === "num") {
+      const numId = attrVal(node, "numId");
+      const absEl = qLocal(node, "abstractNumId");
+      const absId = attrVal(absEl, "val");
+      if (numId && absId) {
+        numMap.set(numId, absId);
+      }
+    }
+  }
+  return { abstractMap, numMap };
+}
+
+export async function renderDocx(bytes, stageEl, options = {}) {
   const zip = await openZipArchive(bytes);
   const docXml = await zip.readXml("word/document.xml");
   if (!docXml) {
@@ -39,21 +99,15 @@ export async function renderDocx(bytes, stageEl) {
     throw new Error("Invalid .docx file: missing word/document.xml");
   }
 
-  // Parse relationships (images & hyperlinks)
-  const relsMap = new Map();
-  const relsXml = await zip.readXml("word/_rels/document.xml.rels");
-  if (relsXml) {
-    for (const rel of relsXml.getElementsByTagName("Relationship")) {
-      const id = rel.getAttribute("Id");
-      const target = rel.getAttribute("Target");
-      const mode = rel.getAttribute("TargetMode");
-      if (id && target) {
-        relsMap.set(id, { target, external: mode === "External" });
-      }
-    }
-  }
+  const relsMap = parseRelsXml(
+    await zip.readXml("word/_rels/document.xml.rels"),
+    "word/document.xml"
+  );
+  const themeColors = parseThemeColorScheme(await zip.readXml("word/theme/theme1.xml"));
+  const numbering = parseNumbering(await zip.readXml("word/numbering.xml"));
+  const listCounters = new Map();
 
-  // Parse style map (styleId -> heading level / name)
+  // Parse style map (styleId -> heading level / name / numPr)
   const styleMap = new Map();
   const stylesXml = await zip.readXml("word/styles.xml");
   if (stylesXml) {
@@ -64,20 +118,69 @@ export async function renderDocx(bytes, stageEl) {
       const styleName = attrVal(nameEl, "val") || styleId || "";
       const pPr = qLocal(st, "pPr");
       const outlineLvlEl = pPr ? qLocal(pPr, "outlineLvl") : null;
+      const styleNumPr = pPr ? qLocal(pPr, "numPr") : null;
       let headingLevel = 0;
-      const hm = styleName.match(/^heading\s*([1-6])/i) || styleId?.match(/^Heading([1-6])/i) || styleName.match(/^标题\s*([1-6])/);
+      const hm =
+        styleName.match(/^heading\s*([1-6])/i) ||
+        styleId?.match(/^Heading([1-6])/i) ||
+        styleName.match(/^标题\s*([1-6])/);
       if (hm) headingLevel = Number(hm[1]);
       else if (/^title$/i.test(styleName) || styleId === "Title") headingLevel = 1;
       else if (outlineLvlEl) {
         const lv = Number(attrVal(outlineLvlEl, "val"));
         if (!Number.isNaN(lv) && lv >= 0 && lv <= 5) headingLevel = lv + 1;
       }
-      if (styleId) styleMap.set(styleId, { styleName, headingLevel });
+      if (styleId) {
+        styleMap.set(styleId, { styleName, headingLevel, numPr: styleNumPr });
+      }
     }
   }
 
   const outline = [];
   let headingCounter = 0;
+
+  function resolveColorVal(colorEl) {
+    if (!colorEl) return "";
+    const val = attrVal(colorEl, "val");
+    if (val && val !== "auto" && /^[0-9a-fA-F]{6}$/.test(val)) {
+      return `#${val}`;
+    }
+    const themeColor = attrVal(colorEl, "themeColor");
+    if (themeColor && themeColors.has(themeColor)) {
+      return themeColors.get(themeColor);
+    }
+    return "";
+  }
+
+  function nextListMarker(numPr) {
+    const ilvlEl = qLocal(numPr, "ilvl");
+    const numIdEl = qLocal(numPr, "numId");
+    const ilvl = Number(attrVal(ilvlEl, "val") || 0);
+    const numId = attrVal(numIdEl, "val");
+    if (!numId || numId === "0") return null;
+
+    const absId = numbering.numMap.get(numId);
+    const lvlDef = absId ? numbering.abstractMap.get(absId)?.get(ilvl) : null;
+    if (!lvlDef || lvlDef.numFmt === "bullet") {
+      return { ilvl, text: "• " };
+    }
+
+    const key = `${numId}:${ilvl}`;
+    const prev = listCounters.get(key);
+    const nextVal = prev === undefined ? lvlDef.start : prev + 1;
+    listCounters.set(key, nextVal);
+    // Reset deeper levels for this numId
+    for (const k of listCounters.keys()) {
+      if (k.startsWith(`${numId}:`)) {
+        const lvlNum = Number(k.split(":")[1]);
+        if (lvlNum > ilvl) listCounters.delete(k);
+      }
+    }
+    return {
+      ilvl,
+      text: formatNumberMarker(lvlDef.numFmt, nextVal, lvlDef.lvlText)
+    };
+  }
 
   async function renderRun(rEl) {
     const frag = document.createDocumentFragment();
@@ -94,11 +197,8 @@ export async function renderDocx(bytes, stageEl) {
       if (strikeEl) decos.push("line-through");
       if (decos.length) span.style.textDecoration = decos.join(" ");
 
-      const colorEl = qLocal(rPr, "color");
-      const colorVal = attrVal(colorEl, "val");
-      if (colorVal && colorVal !== "auto" && /^[0-9a-fA-F]{6}$/.test(colorVal)) {
-        span.style.color = `#${colorVal}`;
-      }
+      const resolvedColor = resolveColorVal(qLocal(rPr, "color"));
+      if (resolvedColor) span.style.color = resolvedColor;
 
       const hlEl = qLocal(rPr, "highlight");
       const hlVal = attrVal(hlEl, "val");
@@ -133,28 +233,67 @@ export async function renderDocx(bytes, stageEl) {
       } else if (ln === "br") {
         span.appendChild(document.createElement("br"));
       } else if (ln === "drawing" || ln === "pict") {
-        const blips = child.getElementsByTagName("*");
-        for (const b of blips) {
-          if (b.localName === "blip") {
-            const embedId = attrVal(b, "embed");
+        const seenTextboxes = new Set();
+        const UNSUPPORTED_IMG_RE = /\.(emf|wmf|tiff?)$/i;
+        for (const node of child.getElementsByTagName("*")) {
+          if (node.localName === "blip" || node.localName === "imagedata") {
+            const embedId =
+              node.localName === "blip"
+                ? attrVal(node, "embed")
+                : attrVal(node, "id") || attrVal(node, "relid");
             const rel = embedId ? relsMap.get(embedId) : null;
             if (rel && !rel.external) {
-              const mediaPath = resolveRelPath("word/document.xml", rel.target);
+              const mediaPath = rel.target.startsWith("word/")
+                ? rel.target
+                : resolveRelPath("word/document.xml", rel.target);
+              const mediaName = mediaPath.split("/").pop() || "image";
+              if (UNSUPPORTED_IMG_RE.test(mediaName)) {
+                const badge = document.createElement("span");
+                badge.className = "docx-vector-badge";
+                badge.textContent = `[Embedded vector graphic: ${mediaName}]`;
+                span.appendChild(badge);
+                continue;
+              }
               const blobUrl = await zip.readBlobUrl(mediaPath);
               if (blobUrl) {
                 const img = document.createElement("img");
                 img.src = blobUrl;
                 img.className = "docx-img";
-                img.alt = mediaPath.split("/").pop() || "Embedded image";
+                img.alt = mediaName;
                 span.appendChild(img);
               }
+            }
+          } else if (node.localName === "txbxContent") {
+            // Avoid double-rendering mc:Fallback inside mc:AlternateContent in XML DOM
+            let inFallback = false;
+            for (let anc = node.parentElement; anc; anc = anc.parentElement) {
+              if (anc.localName === "Fallback") {
+                inFallback = true;
+                break;
+              }
+            }
+            if (inFallback || seenTextboxes.has(node)) continue;
+            seenTextboxes.add(node);
+            const box = document.createElement("div");
+            box.className = "docx-textbox";
+            for (const sub of node.children) {
+              if (sub.localName === "p") {
+                box.appendChild(await renderParagraph(sub));
+              } else if (sub.localName === "tbl") {
+                box.appendChild(await renderTable(sub));
+              }
+            }
+            if (box.textContent?.trim() || box.querySelector("img")) {
+              frag.appendChild(box);
             }
           }
         }
       }
     }
 
-    frag.appendChild(span);
+    if (span.childNodes.length > 0) {
+      frag.appendChild(span);
+    }
     return frag;
   }
 
@@ -164,7 +303,7 @@ export async function renderDocx(bytes, stageEl) {
     const styleId = attrVal(pStyleEl, "val");
     const styleInfo = styleId ? styleMap.get(styleId) : null;
     const headingLvl = styleInfo?.headingLevel || 0;
-    const isList = Boolean(pPr && qLocal(pPr, "numPr"));
+    const numPr = (pPr ? qLocal(pPr, "numPr") : null) || styleInfo?.numPr || null;
 
     const tag = headingLvl >= 1 && headingLvl <= 4 ? `h${headingLvl}` : "p";
     const el = document.createElement(tag);
@@ -190,13 +329,18 @@ export async function renderDocx(bytes, stageEl) {
       }
     }
 
-    if (isList) {
-      const bullet = document.createElement("span");
-      bullet.textContent = "• ";
-      bullet.style.fontWeight = "700";
-      bullet.style.marginRight = "4px";
-      el.style.paddingLeft = el.style.paddingLeft || "20px";
-      el.appendChild(bullet);
+    if (numPr) {
+      const marker = nextListMarker(numPr);
+      if (marker) {
+        const markerSpan = document.createElement("span");
+        markerSpan.textContent = marker.text;
+        markerSpan.style.fontWeight = "700";
+        markerSpan.style.marginRight = "4px";
+        if (!el.style.paddingLeft) {
+          el.style.paddingLeft = `${20 + marker.ilvl * 18}px`;
+        }
+        el.appendChild(markerSpan);
+      }
     }
 
     for (const child of pEl.children) {
@@ -208,10 +352,14 @@ export async function renderDocx(bytes, stageEl) {
         const a = document.createElement("a");
         a.style.color = "var(--accent)";
         a.style.textDecoration = "underline";
-        if (rel?.target) {
+        a.style.cursor = "pointer";
+        if (rel?.target && /^https?:\/\/|^mailto:/i.test(rel.target)) {
           a.href = rel.target;
           a.title = rel.target;
-          a.addEventListener("click", (ev) => ev.preventDefault());
+          a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            options.onOpenLink?.(rel.target);
+          });
         }
         for (const sub of qAllLocal(child, "r")) {
           a.appendChild(await renderRun(sub));
@@ -222,7 +370,7 @@ export async function renderDocx(bytes, stageEl) {
 
     const plain = (el.textContent || "").trim();
     if (!plain && !el.querySelector("img")) {
-      el.innerHTML = "&nbsp;";
+      el.appendChild(document.createTextNode("\u00a0"));
     } else if (headingLvl >= 1 && headingLvl <= 4 && plain) {
       const id = `docx-h-${++headingCounter}`;
       el.id = id;
@@ -236,8 +384,6 @@ export async function renderDocx(bytes, stageEl) {
     const table = document.createElement("table");
     table.className = "docx-table";
     const rows = qAllLocal(tblEl, "tr");
-
-    // Track vertical merge anchors per grid column
     const activeVMerge = new Map();
 
     for (let rIdx = 0; rIdx < rows.length; rIdx++) {
@@ -299,7 +445,6 @@ export async function renderDocx(bytes, stageEl) {
   const page = document.createElement("article");
   page.className = "docx-page";
 
-  // Optional header1
   const headerXml = await zip.readXml("word/header1.xml");
   if (headerXml) {
     const hdrText = (headerXml.documentElement?.textContent || "").trim();
@@ -311,10 +456,7 @@ export async function renderDocx(bytes, stageEl) {
     }
   }
 
-  const bodyEl = docXml.getElementsByTagName("*")[0]
-    ? qLocal(docXml.documentElement, "body")
-    : null;
-
+  const bodyEl = docXml.documentElement ? qLocal(docXml.documentElement, "body") : null;
   if (bodyEl) {
     for (const node of bodyEl.children) {
       if (node.localName === "p") {
@@ -325,7 +467,6 @@ export async function renderDocx(bytes, stageEl) {
     }
   }
 
-  // Optional footer1
   const footerXml = await zip.readXml("word/footer1.xml");
   if (footerXml) {
     const ftrText = (footerXml.documentElement?.textContent || "").trim();
@@ -343,6 +484,7 @@ export async function renderDocx(bytes, stageEl) {
 
   return {
     outline,
+    searchRoot: page,
     dispose: () => zip.dispose()
   };
 }

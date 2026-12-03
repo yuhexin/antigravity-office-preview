@@ -9,7 +9,10 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Runtime / temporary plugin state
+# Runtime / temporary plugin state & release staging
 .plugin-data/
+dist-release/
+release-check/
+release-assets/
 *.log
 tmp/

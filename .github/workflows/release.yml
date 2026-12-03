@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v1.1.0)"
+        required: true
+        default: "v1.1.0"
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Package & Publish Release ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run tests
+        run: npm test
+      - name: Build single-file UI & Release archive
+        run: node scripts/build.mjs --release --out-dir ./release-assets
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: ./release-assets/*.zip

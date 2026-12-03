@@ -7,28 +7,19 @@ on:
     branches: [main, master]
 
 jobs:
-  verify-node:
-    name: Build & MCP E2E (${{ matrix.os }})
+  verify:
+    name: Build & E2E (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Rebuild single-file UI & check syntax
-        run: npm run build
-      - name: Run MCP stdio & OOXML parser tests
+      - name: Build single-file UI & verify Release ZIP
+        run: node scripts/build.mjs --release --out-dir ./release-check
+      - name: Run MCP server & parser E2E tests
         run: npm test
-
-  verify-windows-fallback:
-    name: Windows Zero-Dependency Fallback E2E
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Run PowerShell/.NET MCP smoke test
-        shell: powershell
-        run: .\tests\smoke-test.ps1

@@ -1,10 +1,11 @@
 /**
  * Interactive OOXML Spreadsheet (.xlsx) & Delimited (.csv/.tsv) Renderer
- * Features multi-sheet tabs, Excel serial date formatting, merged cells,
- * search filtering, numeric summary stats, and cell-range Markdown selection.
+ * Features multi-sheet tabs, merged cells (<mergeCells>), Excel serial dates,
+ * sticky headers, live row filter with text highlight, numeric stats,
+ * cell-range Markdown selection, and inline CSV editing/saving via host write.
  */
 
-import { openZipArchive, resolveRelPath } from "../zip.js";
+import { openZipArchive, parseRelsXml } from "../zip.js";
 
 function colLettersToIndex(letters) {
   let col = 0;
@@ -29,6 +30,19 @@ function parseCellRef(ref) {
   const m = /^([A-Za-z]+)(\d+)$/.exec(ref || "");
   if (!m) return { r: 0, c: 0 };
   return { c: colLettersToIndex(m[1]), r: Number(m[2]) - 1 };
+}
+
+function parseMergeRange(ref) {
+  const parts = String(ref || "").split(":");
+  if (parts.length !== 2) return null;
+  const a = parseCellRef(parts[0]);
+  const b = parseCellRef(parts[1]);
+  return {
+    r1: Math.min(a.r, b.r),
+    c1: Math.min(a.c, b.c),
+    r2: Math.max(a.r, b.r),
+    c2: Math.max(a.c, b.c)
+  };
 }
 
 function formatExcelDateSerial(serial) {
@@ -88,6 +102,50 @@ export function parseDelimitedText(text, delimiter = ",") {
   return rows;
 }
 
+export function serializeDelimitedRows(rows, delimiter = ",") {
+  return rows
+    .map((row) =>
+      row
+        .map((cell) => {
+          const s = String(cell ?? "");
+          if (s.includes(delimiter) || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+            return `"${s.replace(/"/g, '""')}"`;
+          }
+          return s;
+        })
+        .join(delimiter)
+    )
+    .join("\n");
+}
+
+function appendHighlightedText(td, text, queryLower) {
+  if (!queryLower) {
+    td.textContent = text;
+    return;
+  }
+  const lower = text.toLowerCase();
+  let start = 0;
+  let pos = lower.indexOf(queryLower, start);
+  if (pos < 0) {
+    td.textContent = text;
+    return;
+  }
+  while (pos >= 0) {
+    if (pos > start) {
+      td.appendChild(document.createTextNode(text.slice(start, pos)));
+    }
+    const mark = document.createElement("mark");
+    mark.className = "hl";
+    mark.textContent = text.slice(pos, pos + queryLower.length);
+    td.appendChild(mark);
+    start = pos + queryLower.length;
+    pos = lower.indexOf(queryLower, start);
+  }
+  if (start < text.length) {
+    td.appendChild(document.createTextNode(text.slice(start)));
+  }
+}
+
 async function parseXlsxWorkbook(bytes) {
   const zip = await openZipArchive(bytes);
   try {
@@ -104,7 +162,6 @@ async function parseXlsxWorkbook(bytes) {
       }
     }
 
-    // Styles: detect date formats
     const customFmts = new Map();
     const xfDateFlags = [];
     const stylesXml = await zip.readXml("xl/styles.xml");
@@ -127,16 +184,10 @@ async function parseXlsxWorkbook(bytes) {
       }
     }
 
-    // Workbook relationships
-    const relMap = new Map();
-    const wbRels = await zip.readXml("xl/_rels/workbook.xml.rels");
-    if (wbRels) {
-      for (const rel of wbRels.getElementsByTagName("Relationship")) {
-        const id = rel.getAttribute("Id");
-        const target = rel.getAttribute("Target");
-        if (id && target) relMap.set(id, resolveRelPath("xl/workbook.xml", target));
-      }
-    }
+    const relMap = parseRelsXml(
+      await zip.readXml("xl/_rels/workbook.xml.rels"),
+      "xl/workbook.xml"
+    );
 
     const wbXml = await zip.readXml("xl/workbook.xml");
     const sheets = [];
@@ -149,7 +200,8 @@ async function parseXlsxWorkbook(bytes) {
         for (const a of sh.attributes) {
           if (a.localName === "id") rId = a.value;
         }
-        const sheetPath = (rId && relMap.get(rId)) || `xl/worksheets/sheet${fallbackIdx}.xml`;
+        const sheetPath =
+          (rId && relMap.get(rId)?.target) || `xl/worksheets/sheet${fallbackIdx}.xml`;
         fallbackIdx++;
 
         const wsXml = await zip.readXml(sheetPath);
@@ -208,13 +260,23 @@ async function parseXlsxWorkbook(bytes) {
           }
         }
 
-        // Normalize row widths
+        const merges = [];
+        for (const mc of wsXml.getElementsByTagName("*")) {
+          if (mc.localName !== "mergeCell") continue;
+          const m = parseMergeRange(mc.getAttribute("ref"));
+          if (m && (m.r2 > m.r1 || m.c2 > m.c1)) {
+            merges.push(m);
+            maxCol = Math.max(maxCol, m.c2 + 1);
+            while (grid.length <= m.r2) grid.push([]);
+          }
+        }
+
         for (const r of grid) {
           for (let c = 0; c < maxCol; c++) {
             if (r[c] === undefined) r[c] = "";
           }
         }
-        sheets.push({ name, rows: grid, colCount: maxCol });
+        sheets.push({ name, rows: grid, colCount: maxCol, merges });
       }
     }
     return sheets;
@@ -224,19 +286,22 @@ async function parseXlsxWorkbook(bytes) {
 }
 
 export async function renderSpreadsheet(bytes, format, filename, stageEl, options = {}) {
+  const delimiter = filename.toLowerCase().endsWith(".tsv") ? "\t" : ",";
   let sheets = [];
   if (format === "csv") {
-    const text = new TextDecoder("utf-8").decode(bytes);
-    const sep = filename.toLowerCase().endsWith(".tsv") ? "\t" : ",";
-    const rows = parseDelimitedText(text, sep);
+    const text = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+    const rows = parseDelimitedText(text, delimiter);
     const colCount = rows.reduce((m, r) => Math.max(m, r.length), 0);
-    sheets = [{ name: filename, rows, colCount }];
+    for (const r of rows) {
+      while (r.length < colCount) r.push("");
+    }
+    sheets = [{ name: filename, rows, colCount, merges: [] }];
   } else {
     sheets = await parseXlsxWorkbook(bytes);
   }
 
   if (!sheets.length) {
-    sheets = [{ name: "Sheet1", rows: [], colCount: 0 }];
+    sheets = [{ name: "Sheet1", rows: [], colCount: 0, merges: [] }];
   }
 
   let activeIdx = 0;
@@ -248,6 +313,7 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
   let anchorCell = null;
   let focusCell = null;
   let filterQuery = "";
+  let dirtyCsv = false;
 
   const wrapper = document.createElement("div");
   wrapper.className = "xlsx-wrapper";
@@ -261,11 +327,33 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
   const tabsEl = document.createElement("div");
   tabsEl.className = "sheet-tabs";
 
+  const footerRight = document.createElement("div");
+  footerRight.className = "xlsx-footer-right";
+
   const statsEl = document.createElement("div");
   statsEl.className = "xlsx-stats";
 
+  const saveCsvBtn = document.createElement("button");
+  saveCsvBtn.className = "btn btn-primary";
+  saveCsvBtn.style.display = "none";
+  saveCsvBtn.textContent = "Save Changes";
+  saveCsvBtn.onclick = async () => {
+    if (!options.onSaveCsv) return;
+    saveCsvBtn.disabled = true;
+    try {
+      const content = serializeDelimitedRows(sheets[0].rows, delimiter);
+      await options.onSaveCsv(content);
+      dirtyCsv = false;
+      saveCsvBtn.style.display = "none";
+    } finally {
+      saveCsvBtn.disabled = false;
+    }
+  };
+
+  footerRight.appendChild(statsEl);
+  footerRight.appendChild(saveCsvBtn);
   footer.appendChild(tabsEl);
-  footer.appendChild(statsEl);
+  footer.appendChild(footerRight);
   wrapper.appendChild(scrollArea);
   wrapper.appendChild(footer);
 
@@ -291,7 +379,9 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
     for (let r = range.r1; r <= range.r2; r++) {
       const cells = [];
       for (let c = range.c1; c <= range.c2; c++) {
-        const v = String(sh.rows[r]?.[c] ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+        const v = String(sh.rows[r]?.[c] ?? "")
+          .replace(/\|/g, "\\|")
+          .replace(/\r?\n/g, " ");
         cells.push(v);
         const n = Number(v);
         if (v !== "" && !Number.isNaN(n)) nums.push(n);
@@ -317,11 +407,67 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
     });
   }
 
+  function buildMergeMaps(merges) {
+    const anchors = new Map();
+    const covered = new Set();
+    for (const m of merges || []) {
+      anchors.set(`${m.r1}:${m.c1}`, {
+        rowSpan: m.r2 - m.r1 + 1,
+        colSpan: m.c2 - m.c1 + 1
+      });
+      for (let r = m.r1; r <= m.r2; r++) {
+        for (let c = m.c1; c <= m.c2; c++) {
+          if (r !== m.r1 || c !== m.c1) covered.add(`${r}:${c}`);
+        }
+      }
+    }
+    return { anchors, covered };
+  }
+
+  function startCellEdit(td, r, c) {
+    const sh = sheets[activeIdx];
+    const currentVal = String(sh.rows[r]?.[c] ?? "");
+    td.classList.add("editing-cell");
+    td.textContent = "";
+    const input = document.createElement("input");
+    input.className = "cell-editor";
+    input.value = currentVal;
+    td.appendChild(input);
+    input.focus();
+    input.select();
+
+    let committed = false;
+    const finish = (save) => {
+      if (committed) return;
+      committed = true;
+      if (save && input.value !== currentVal) {
+        sh.rows[r][c] = input.value;
+        dirtyCsv = true;
+        saveCsvBtn.style.display = "inline-flex";
+      }
+      renderActiveSheet();
+      if (anchorCell) emitRangeSelection();
+    };
+
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        finish(true);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+  }
+
   function renderActiveSheet() {
     const sh = sheets[activeIdx];
     const maxRenderRows = 1500;
     const cols = Math.max(1, sh.colCount);
     const q = filterQuery.trim().toLowerCase();
+    const canEditCsv = format === "csv" && Boolean(options.canWrite);
+    const mergeMaps = !q ? buildMergeMaps(sh.merges) : { anchors: new Map(), covered: new Set() };
 
     const table = document.createElement("table");
     table.className = "xlsx-table";
@@ -344,6 +490,7 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
     const tbody = document.createElement("tbody");
     const range = computeRange();
     let shownRows = 0;
+    let matchCount = 0;
 
     for (let r = 0; r < sh.rows.length && shownRows < maxRenderRows; r++) {
       const rowData = sh.rows[r] || [];
@@ -360,22 +507,31 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
       tr.appendChild(rh);
 
       for (let c = 0; c < cols; c++) {
+        const cellKey = `${r}:${c}`;
+        if (mergeMaps.covered.has(cellKey)) continue;
+
         const td = document.createElement("td");
+        const mergeInfo = mergeMaps.anchors.get(cellKey);
+        if (mergeInfo) {
+          if (mergeInfo.colSpan > 1) td.colSpan = mergeInfo.colSpan;
+          if (mergeInfo.rowSpan > 1) td.rowSpan = mergeInfo.rowSpan;
+          td.classList.add("merged-cell");
+        }
+
         const val = String(rowData[c] ?? "");
-        td.textContent = val;
+        if (q && val.toLowerCase().includes(q)) {
+          matchCount++;
+          appendHighlightedText(td, val, q);
+        } else {
+          td.textContent = val;
+        }
         if (val !== "" && !Number.isNaN(Number(val))) {
-          td.className = "num";
+          td.classList.add("num");
         }
         if (r === 0) {
           td.style.fontWeight = "600";
         }
-        if (
-          range &&
-          r >= range.r1 &&
-          r <= range.r2 &&
-          c >= range.c1 &&
-          c <= range.c2
-        ) {
+        if (range && r >= range.r1 && r <= range.r2 && c >= range.c1 && c <= range.c2) {
           td.classList.add("selected-cell");
         }
         td.addEventListener("click", (ev) => {
@@ -388,6 +544,13 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
           renderActiveSheet();
           emitRangeSelection();
         });
+        if (canEditCsv) {
+          td.title = "Double-click to edit cell";
+          td.addEventListener("dblclick", (ev) => {
+            ev.stopPropagation();
+            startCellEdit(td, r, c);
+          });
+        }
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -398,24 +561,29 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
     scrollArea.appendChild(table);
 
     if (!anchorCell) {
-      statsEl.textContent = `${sh.rows.length} rows × ${sh.colCount} cols${sh.rows.length > maxRenderRows ? ` (showing first ${maxRenderRows})` : ""} — Click & Shift+Click cells to quote to AI`;
+      const editHint = canEditCsv ? " • Double-click cell to edit" : "";
+      statsEl.textContent = `${sh.rows.length} rows × ${sh.colCount} cols${sh.rows.length > maxRenderRows ? ` (showing first ${maxRenderRows})` : ""}${editHint}`;
     }
 
-    // Sheet tabs
     tabsEl.innerHTML = "";
     sheets.forEach((s, idx) => {
       const btn = document.createElement("button");
       btn.className = `sheet-tab${idx === activeIdx ? " active" : ""}`;
       btn.textContent = s.name;
-      btn.addEventListener("click", () => {
-        activeIdx = idx;
-        anchorCell = null;
-        focusCell = null;
-        options.onSelectionChange?.(null);
-        renderActiveSheet();
-      });
+      btn.addEventListener("click", () => switchSheet(idx));
       tabsEl.appendChild(btn);
     });
+
+    return matchCount;
+  }
+
+  function switchSheet(idx) {
+    activeIdx = idx;
+    anchorCell = null;
+    focusCell = null;
+    options.onSelectionChange?.(null);
+    const hits = renderActiveSheet();
+    options.onSearchCount?.(filterQuery.trim() ? hits : null);
   }
 
   stageEl.innerHTML = "";
@@ -427,15 +595,14 @@ export async function renderSpreadsheet(bytes, format, filename, stageEl, option
       id: `sheet-${idx}`,
       level: 1,
       text: `${s.name} (${s.rows.length}r)`,
-      onSelect: () => {
-        activeIdx = idx;
-        renderActiveSheet();
-      }
+      onSelect: () => switchSheet(idx)
     })),
     setFilter: (q) => {
       filterQuery = q;
-      renderActiveSheet();
+      const hits = renderActiveSheet();
+      return q.trim() ? hits : 0;
     },
+    isDirty: () => dirtyCsv,
     dispose: () => {}
   };
 }

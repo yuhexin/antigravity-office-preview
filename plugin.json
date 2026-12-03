@@ -1,21 +1,28 @@
 {
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "office-preview",
   "displayName": "Office & Document Preview",
-  "version": "1.0.0",
-  "description": "Offline native previewer for Word (.docx), Excel (.xlsx/.csv), PowerPoint (.pptx), and PDF files inside Google Antigravity's side pane and chat stream, with live reload and selection-to-chat context sharing.",
+  "version": "1.1.0",
+  "description": "Lightweight offline viewer for Word (.docx), Excel (.xlsx/.csv/.tsv), PowerPoint (.pptx), and PDF files in Antigravity, with two-phase native layout rendering, visual red-box annotation, and one-click local Office editing.",
   "logo": "assets/logo.svg",
-  "suggestedPrompts": [
-    "Scan this workspace and preview all Office documents in the side pane",
-    "Preview the latest .docx or .xlsx file and summarize its structure",
-    "Open the presentation slides in Office Preview"
-  ],
+  "license": "MIT",
   "author": {
     "name": "yuhexin",
     "url": "https://github.com/yuhexin"
   },
   "homepage": "https://github.com/yuhexin/antigravity-office-preview",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/yuhexin/antigravity-office-preview"
-  }
+  "repository": "https://github.com/yuhexin/antigravity-office-preview",
+  "keywords": [
+    "office",
+    "docx",
+    "xlsx",
+    "pptx",
+    "csv",
+    "preview"
+  ],
+  "suggestedPrompts": [
+    "Scan this workspace and preview all Office documents in the side pane",
+    "Preview the latest .docx or .xlsx file and summarize its structure",
+    "Open the presentation slides in Office Preview"
+  ]
 }

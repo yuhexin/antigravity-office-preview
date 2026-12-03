@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-paper="true">
+<html lang="en" data-theme="light" data-paper="true" data-surface="pane">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Office &amp; Document Preview</title>
+  <title>Office &amp; Document Preview</title>
   <style>
 :root {
   --bg-primary: var(--color-background-primary, #ffffff);
@@ -21,8 +21,9 @@
   --paper-text: #1e293b;
   --paper-border: #cbd5e1;
   --paper-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+  --doc-zoom: 1;
   --font-ui: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif);
-  --font-code: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 [data-theme="dark"] {
@@ -69,6 +70,23 @@ html, body {
   height: 100vh;
 }
 
+/* Inline chat card sizing */
+html[data-surface="inline"],
+html[data-surface="inline"] body {
+  height: auto;
+  overflow: visible;
+}
+
+html[data-surface="inline"] .app-shell {
+  height: auto;
+  min-height: 320px;
+  max-height: 760px;
+}
+
+html[data-surface="inline"] .viewer-stage {
+  max-height: 640px;
+}
+
 /* Top Toolbar */
 .toolbar {
   display: flex;
@@ -103,6 +121,11 @@ html, body {
   background: var(--bg-tertiary);
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .btn.active {
   background: var(--accent-soft);
   border-color: var(--accent);
@@ -125,7 +148,7 @@ html, body {
   align-items: center;
   gap: 6px;
   min-width: 0;
-  max-width: 280px;
+  max-width: 260px;
   padding: 3px 8px;
   border-radius: 6px;
   background: var(--bg-tertiary);
@@ -133,7 +156,8 @@ html, body {
   font-size: 12px;
 }
 
-.file-badge .ext-pill {
+.file-badge .ext-pill,
+.ext-pill {
   padding: 1px 5px;
   border-radius: 4px;
   font-size: 10px;
@@ -157,6 +181,12 @@ html, body {
   flex: 1 1 auto;
 }
 
+.search-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .search-input, .path-input {
   height: 28px;
   padding: 0 8px;
@@ -177,6 +207,12 @@ html, body {
   width: 145px;
 }
 
+.search-count {
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
 /* Main Workspace Body */
 .workspace-body {
   display: flex;
@@ -185,7 +221,7 @@ html, body {
   position: relative;
 }
 
-/* Left Sidebar (Files & Document Outline) */
+/* Left Sidebar */
 .side-drawer {
   width: 220px;
   flex-shrink: 0;
@@ -270,11 +306,108 @@ html, body {
   position: relative;
 }
 
+.status-msg {
+  padding: 32px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.error-msg {
+  padding: 24px;
+  color: #ef4444;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.fallback-card {
+  max-width: 660px;
+  margin: 24px auto;
+  padding: 20px 22px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 12px;
+}
+
+.fallback-reason {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #ef4444;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.match-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.match-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border-primary);
+  border-radius: 8px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+.match-item:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.match-path {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress-wrap {
+  max-width: 440px;
+  margin: 48px auto;
+  padding: 20px;
+  background: var(--bg-primary);
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.progress-bar {
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.12s ease;
+}
+
 /* Empty / Browser Home State */
 .home-screen {
   max-width: 660px;
-  margin: 28px auto;
-  padding: 24px;
+  margin: 24px auto;
+  padding: 22px;
   background: var(--bg-primary);
   border: 1px solid var(--border-primary);
   border-radius: 12px;
@@ -283,12 +416,12 @@ html, body {
 .drop-zone {
   border: 2px dashed var(--border-primary);
   border-radius: 10px;
-  padding: 28px 16px;
+  padding: 24px 16px;
   text-align: center;
   background: var(--bg-secondary);
   transition: border-color 0.15s, background 0.15s;
   cursor: pointer;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .drop-zone.dragover {
@@ -299,7 +432,7 @@ html, body {
 .path-bar {
   display: flex;
   gap: 6px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .path-bar .path-input {
@@ -318,24 +451,48 @@ html, body {
   background: var(--paper-bg);
   color: var(--paper-text);
   border: 1px solid var(--paper-border);
-  border-radius: 4px;
+  border-radius: 6px;
   box-shadow: var(--paper-shadow);
-  transform-origin: top center;
+  word-break: break-word;
+  zoom: var(--doc-zoom, 1);
+}
+
+@media (max-width: 640px) {
+  .docx-page {
+    padding: 24px 20px;
+  }
 }
 
 .docx-header, .docx-footer {
   font-size: 11px;
-  color: #64748b;
-  padding: 6px 0;
+  color: var(--text-secondary);
+  border-bottom: 1px dashed var(--paper-border);
+  padding-bottom: 6px;
+  margin-bottom: 18px;
 }
-.docx-header { border-bottom: 1px solid var(--paper-border); margin-bottom: 18px; }
-.docx-footer { border-top: 1px solid var(--paper-border); margin-top: 24px; }
 
-.docx-page h1 { font-size: 24px; margin: 18px 0 10px; line-height: 1.3; }
-.docx-page h2 { font-size: 19px; margin: 16px 0 8px; line-height: 1.35; border-bottom: 1px solid rgba(148,163,184,0.25); padding-bottom: 4px; }
-.docx-page h3 { font-size: 16px; margin: 14px 0 6px; }
-.docx-page h4 { font-size: 14px; margin: 12px 0 4px; }
-.docx-page p  { margin: 6px 0; line-height: 1.68; word-break: break-word; }
+.docx-footer {
+  border-bottom: none;
+  border-top: 1px dashed var(--paper-border);
+  padding-top: 8px;
+  margin-top: 28px;
+  margin-bottom: 0;
+}
+
+.docx-page h1 { font-size: 22px; margin: 18px 0 10px; line-height: 1.3; }
+.docx-page h2 { font-size: 17px; margin: 16px 0 8px; line-height: 1.35; }
+.docx-page h3 { font-size: 14.5px; margin: 13px 0 6px; }
+.docx-page h4 { font-size: 13.5px; margin: 11px 0 5px; }
+.docx-page p { margin: 0 0 9px; }
+
+.docx-textbox {
+  margin: 10px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--paper-border);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  background: rgba(37, 99, 235, 0.04);
+}
 
 .docx-table {
   width: 100%;
@@ -343,16 +500,29 @@ html, body {
   margin: 12px 0;
   font-size: 12.5px;
 }
+
 .docx-table td, .docx-table th {
   border: 1px solid var(--paper-border);
   padding: 6px 9px;
   vertical-align: top;
 }
+
 .docx-img {
   max-width: 100%;
   height: auto;
   border-radius: 3px;
   margin: 6px 0;
+}
+
+.docx-vector-badge {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 3px 8px;
+  border: 1px dashed var(--paper-border);
+  border-radius: 4px;
+  background: rgba(100, 116, 139, 0.08);
+  color: var(--text-secondary);
+  font-size: 11.5px;
 }
 
 /* Excel (.xlsx / .csv) Spreadsheet Grid */
@@ -373,6 +543,7 @@ html, body {
   border-spacing: 0;
   font-size: 12px;
   min-width: 100%;
+  zoom: var(--doc-zoom, 1);
 }
 
 .xlsx-table th, .xlsx-table td {
@@ -424,9 +595,29 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.xlsx-table td.merged-cell {
+  vertical-align: middle;
+}
+
 .xlsx-table td.selected-cell {
   background: var(--accent-soft) !important;
   outline: 1px solid var(--accent);
+}
+
+.xlsx-table td.editing-cell {
+  padding: 0;
+}
+
+.cell-editor {
+  width: 100%;
+  min-width: 90px;
+  height: 24px;
+  padding: 2px 6px;
+  border: 2px solid var(--accent);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  outline: none;
 }
 
 .xlsx-footer {
@@ -463,6 +654,12 @@ html, body {
   color: #ffffff;
 }
 
+.xlsx-footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .xlsx-stats {
   font-size: 11px;
   color: var(--text-secondary);
@@ -488,12 +685,13 @@ html, body {
   border-radius: 8px;
   box-shadow: var(--paper-shadow);
   overflow: hidden;
+  zoom: var(--doc-zoom, 1);
 }
 
 .pptx-canvas {
   position: relative;
   width: 100%;
-  padding-top: 56.25%; /* 16:9 default */
+  padding-top: 56.25%;
   background: var(--paper-bg);
   overflow: hidden;
 }
@@ -543,6 +741,11 @@ html, body {
   display: none;
 }
 
+.selection-actions {
+  display: flex;
+  gap: 6px;
+}
+
 .toast {
   position: fixed;
   right: 14px;
@@ -570,6 +773,436 @@ mark.hl {
   border-radius: 2px;
 }
 
+/* Native / Web Mode Switcher & Engine Badge */
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--border-primary);
+  border-radius: 7px;
+  background: var(--bg-primary);
+  gap: 2px;
+}
+
+.mode-switch.hidden,
+.engine-badge.hidden,
+.search-box.hidden {
+  display: none;
+}
+
+.mode-btn {
+  height: 22px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.engine-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Native Paginated Layout Canvas */
+.native-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding: 20px 16px 64px;
+  min-height: 100%;
+}
+
+.native-page-sheet {
+  position: relative;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid var(--paper-border);
+  border-radius: 4px;
+  box-shadow: var(--paper-shadow);
+  overflow: hidden;
+  zoom: var(--doc-zoom, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.native-page-portrait {
+  max-width: 794px;
+}
+
+.native-page-landscape {
+  max-width: 1060px;
+}
+
+.native-page-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+[data-theme="dark"][data-paper="false"] .native-page-sheet {
+  background: #161922;
+}
+
+[data-theme="dark"][data-paper="false"] .native-page-img {
+  filter: invert(0.9) hue-rotate(180deg);
+}
+
+.native-page-skeleton {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  user-select: none;
+}
+
+.native-page-num {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
+  color: #f8fafc;
+  font-size: 10.5px;
+  font-weight: 600;
+  pointer-events: none;
+}
+
+.native-nav-bar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+  box-shadow: var(--paper-shadow);
+  z-index: 20;
+}
+
+.native-page-input {
+  width: 54px;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
+  text-align: center;
+}
+
+.native-partial-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.native-partial-pill.hidden,
+.btn.hidden,
+.ann-count-badge.hidden {
+  display: none;
+}
+
+/* Link Click Mode Switch Card (Sidebar Home) */
+.link-mode-card {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-primary);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+}
+
+.link-mode-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-primary);
+}
+
+.link-mode-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.link-mode-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 9px 11px;
+  border: 1.5px solid var(--border-primary);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.link-mode-opt:hover {
+  border-color: var(--accent);
+}
+
+.link-mode-opt.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.link-mode-opt .opt-name {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.link-mode-opt .opt-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+/* Visual Box-Selection Annotator */
+.ann-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 3px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.native-deck.annotate-mode .native-page-sheet {
+  cursor: crosshair;
+  user-select: none;
+}
+
+.ann-draft-box {
+  position: absolute;
+  border: 2px dashed #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.ann-box {
+  position: absolute;
+  border: 2px solid #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: 3px;
+  cursor: pointer;
+  z-index: 12;
+}
+
+.ann-box:hover {
+  background: rgba(239, 68, 68, 0.16);
+}
+
+.ann-badge {
+  position: absolute;
+  left: -2px;
+  top: -19px;
+  padding: 1px 6px;
+  border-radius: 4px 4px 4px 0;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+.ann-popover {
+  position: fixed;
+  width: 286px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-primary);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+  z-index: 60;
+}
+
+.ann-popover-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.ann-close-btn {
+  padding: 0 6px;
+  height: 22px;
+  line-height: 20px;
+}
+
+.ann-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.ann-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 999px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ann-chip:hover {
+  border-color: var(--accent);
+}
+
+.ann-chip-danger {
+  border-color: rgba(239, 68, 68, 0.45) !important;
+  background: rgba(239, 68, 68, 0.12) !important;
+  color: #dc2626 !important;
+}
+
+.ann-chip-danger:hover {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+}
+
+.ann-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 8px;
+  border: 1px solid var(--border-primary);
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.ann-popover-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ann-summary-bar {
+  background: var(--bg-secondary);
+  border-top: 1px solid #ef4444;
+  padding: 6px 12px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.ann-summary-bar.hidden {
+  display: none;
+}
+
+.ann-summary-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ann-summary-toggle {
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.ann-summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 140px;
+  overflow-y: auto;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-primary);
+}
+
+.ann-summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ann-summary-go {
+  flex: 1;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ann-summary-go:hover {
+  color: var(--accent);
+}
+
+.ann-badge.ann-badge-inside {
+  top: 2px;
+  left: 2px;
+  border-radius: 3px;
+}
+
+.native-retry-btn {
+  font-size: 12px;
+  padding: 5px 10px;
+}
+
 </style>
 </head>
 <body>
@@ -581,7 +1214,17 @@ mark.hl {
         <span id="file-title" class="file-title">Document</span>
       </div>
       <div class="toolbar-spacer"></div>
-      <input id="search-input" class="search-input" type="search" placeholder="Filter rows / search…" />
+      <div id="mode-switch" class="mode-switch hidden">
+        <button id="btn-mode-native" class="mode-btn" title="Print-accurate native Office layout">Native</button>
+        <button id="btn-mode-web" class="mode-btn" title="Fast interactive Web view (selection &amp; editing)">Web</button>
+      </div>
+      <span id="engine-badge" class="engine-badge hidden"></span>
+      <button id="btn-annotate" class="btn hidden" title="框选页面批注 (Alt+拖拽)">✏️ 批注 <span id="annotate-badge" class="ann-count-badge hidden">0</span></button>
+      <button id="btn-open-local" class="btn hidden" title="使用本机 Word / Excel / PowerPoint 打开编辑">📝 本机编辑</button>
+      <div id="search-box" class="search-box">
+        <input id="search-input" class="search-input" type="search" placeholder="Search / filter…" />
+        <span id="search-count" class="search-count"></span>
+      </div>
       <button id="btn-paper" class="btn active" title="Keep white paper background in dark mode">Paper</button>
       <button id="btn-zoom-out" class="btn" title="Zoom Out">−</button>
       <button id="btn-zoom-reset" class="btn" title="Reset Zoom">100%</button>
@@ -602,7 +1245,7 @@ mark.hl {
 
     <footer id="selection-bar" class="selection-bar hidden">
       <span id="selection-label">Selected range</span>
-      <div style="display:flex;gap:6px;">
+      <div class="selection-actions">
         <button id="btn-attach-context" class="btn">Attach to Next Message</button>
         <button id="btn-ask-ai" class="btn btn-primary">Ask AI About Selection</button>
       </div>
@@ -612,14 +1255,39 @@ mark.hl {
   <div id="toast" class="toast"></div>
   <script>
 (() => {
+
 "use strict";
-/* === bridge.js === */
+
+const __modules = Object.create(null);
+
+const __cache = Object.create(null);
+
+function __define(id, factory) { __modules[id] = factory; }
+
+function __require(id) {
+
+  if (__cache[id]) return __cache[id];
+
+  if (!__modules[id]) throw new Error('Missing module: ' + id);
+
+  const mod = { exports: {} };
+
+  __cache[id] = mod.exports;
+
+  __modules[id](mod.exports);
+
+  return mod.exports;
+
+}
+
+__define("bridge.js", function(exports) {
 /**
  * Standards-compliant MCP Apps Bridge (SEP-1865 / protocolVersion "2026-01-26")
- * + Google Antigravity `com.google.antigravity/toggle-aux-pane` extension.
+ * + Google Antigravity `toggle-aux-pane` & `resources/write` extensions.
  */
+
 class McpAppBridge {
-  constructor(appInfo = { name: "office-preview", version: "1.0.0" }) {
+  constructor(appInfo = { name: "office-preview", version: "1.1.0" }) {
     this.appInfo = appInfo;
     this.protocolVersion = "2026-01-26";
     this.nextId = 1;
@@ -634,6 +1302,7 @@ class McpAppBridge {
     this.ontoolcancelled = null;
     this.onhostcontextchanged = null;
     this._connectPromise = null;
+    this._lastReportedHeight = 0;
 
     this._onMessage = this._onMessage.bind(this);
   }
@@ -649,6 +1318,14 @@ class McpAppBridge {
     return this._connectPromise;
   }
 
+  isInlineSurface() {
+    return Boolean(this.hostContext?.containerDimensions?.maxHeight);
+  }
+
+  canWriteHostResource() {
+    return Boolean(this.hostContext?.["com.google.antigravity/resources"]?.write);
+  }
+
   async _performConnect() {
     window.addEventListener("message", this._onMessage);
 
@@ -659,30 +1336,37 @@ class McpAppBridge {
     }
 
     try {
-      const initResult = await this.request("ui/initialize", {
-        appInfo: this.appInfo,
-        appCapabilities: {},
-        protocolVersion: this.protocolVersion
-      }, 4000);
+      const initResult = await this.request(
+        "ui/initialize",
+        {
+          appInfo: this.appInfo,
+          appCapabilities: {},
+          protocolVersion: this.protocolVersion
+        },
+        4000
+      );
 
       this.connected = true;
       this.hostCapabilities = initResult?.hostCapabilities || {};
       this.hostContext = initResult?.hostContext || {};
-      this.applyHostTheme(this.hostContext);
+      this.applyHostContext(this.hostContext);
 
       this.notify("ui/notifications/initialized", {});
       this._setupAutoResize();
+      this.reportSize();
       return initResult;
     } catch {
-      // Graceful standalone mode when previewed outside an MCP host
       this.standalone = true;
       this.connected = true;
       return { standalone: true };
     }
   }
 
-  applyHostTheme(ctx) {
+  applyHostContext(ctx) {
     if (!ctx) return;
+    document.documentElement.dataset.surface = ctx.containerDimensions?.maxHeight
+      ? "inline"
+      : "pane";
     if (ctx.theme === "dark" || ctx.theme === "light") {
       document.documentElement.setAttribute("data-theme", ctx.theme);
     }
@@ -698,14 +1382,7 @@ class McpAppBridge {
 
   notify(method, params = {}) {
     if (this.standalone) return;
-    window.parent.postMessage(
-      {
-        jsonrpc: "2.0",
-        method,
-        params
-      },
-      "*"
-    );
+    window.parent.postMessage({ jsonrpc: "2.0", method, params }, "*");
   }
 
   request(method, params = {}, timeoutMs = 15000) {
@@ -722,15 +1399,7 @@ class McpAppBridge {
       }, timeoutMs);
 
       this.pending.set(id, { resolve, reject, timer });
-      window.parent.postMessage(
-        {
-          jsonrpc: "2.0",
-          id,
-          method,
-          params
-        },
-        "*"
-      );
+      window.parent.postMessage({ jsonrpc: "2.0", id, method, params }, "*");
     });
   }
 
@@ -744,11 +1413,25 @@ class McpAppBridge {
     return this.request("resources/read", { uri }, 25000);
   }
 
-  async updateModelContext(text, structuredContent = undefined) {
+  async writeHostResource(uri, payload) {
+    await this.ready();
+    return this.request("com.google.antigravity/resources/write", {
+      uri,
+      ...payload
+    });
+  }
+
+  async updateModelContext(text, structuredContent = undefined, extraBlocks = []) {
     if (!this.hostCapabilities?.updateModelContext && !this.standalone) {
       throw new Error("Current view surface does not support model context attachment.");
     }
-    const content = text ? [{ type: "text", text }] : [];
+    const content = [];
+    if (text) content.push({ type: "text", text });
+    if (Array.isArray(extraBlocks)) {
+      for (const blk of extraBlocks) {
+        if (blk && typeof blk === "object") content.push(blk);
+      }
+    }
     return this.request("ui/update-model-context", {
       content,
       ...(structuredContent ? { structuredContent } : {})
@@ -765,6 +1448,15 @@ class McpAppBridge {
     });
   }
 
+  async openLink(url) {
+    if (!/^https?:\/\/|^mailto:/i.test(String(url || ""))) return;
+    if (this.standalone || !this.hostCapabilities?.openLinks) {
+      window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    return this.request("ui/open-link", { url });
+  }
+
   async openNativeFileView(fileUri) {
     return this.request("com.google.antigravity/toggle-aux-pane", {
       tabType: "fileView",
@@ -772,20 +1464,24 @@ class McpAppBridge {
     });
   }
 
+  reportSize() {
+    if (this.standalone || !this.isInlineSurface()) return;
+    const shell = document.querySelector(".app-shell");
+    const raw = shell
+      ? Math.ceil(shell.getBoundingClientRect().height)
+      : document.documentElement.scrollHeight;
+    const maxH = this.hostContext?.containerDimensions?.maxHeight || 760;
+    const h = Math.min(800, maxH, Math.max(240, raw));
+    if (Math.abs(h - this._lastReportedHeight) > 4) {
+      this._lastReportedHeight = h;
+      this.notify("ui/notifications/size-changed", { height: h });
+    }
+  }
+
   _setupAutoResize() {
     if (typeof ResizeObserver === "undefined") return;
-    let lastHeight = 0;
-    const ro = new ResizeObserver(() => {
-      if (this.hostContext?.displayMode && this.hostContext.displayMode !== "inline") {
-        return;
-      }
-      const h = Math.min(800, Math.max(260, document.documentElement.scrollHeight));
-      if (Math.abs(h - lastHeight) > 4) {
-        lastHeight = h;
-        this.notify("ui/notifications/size-changed", { height: h });
-      }
-    });
-    ro.observe(document.body);
+    const ro = new ResizeObserver(() => this.reportSize());
+    if (document.body) ro.observe(document.body);
   }
 
   _onMessage(event) {
@@ -793,7 +1489,6 @@ class McpAppBridge {
     const data = event.data;
     if (!data || data.jsonrpc !== "2.0") return;
 
-    // Response to an outgoing request
     if (data.id !== undefined && (data.result !== undefined || data.error !== undefined)) {
       const entry = this.pending.get(data.id);
       if (entry) {
@@ -808,7 +1503,6 @@ class McpAppBridge {
       return;
     }
 
-    // Incoming host request requiring response
     if (data.id !== undefined && data.method) {
       if (data.method === "ping" || data.method === "ui/resource-teardown") {
         window.parent.postMessage({ jsonrpc: "2.0", id: data.id, result: {} }, "*");
@@ -825,7 +1519,6 @@ class McpAppBridge {
       return;
     }
 
-    // Incoming notifications
     const { method, params } = data;
     if (method === "ui/notifications/tool-input") {
       this.ontoolinput?.(params || {});
@@ -835,16 +1528,19 @@ class McpAppBridge {
       this.ontoolcancelled?.(params || {});
     } else if (method === "ui/notifications/host-context-changed") {
       this.hostContext = { ...this.hostContext, ...(params || {}) };
-      this.applyHostTheme(this.hostContext);
+      this.applyHostContext(this.hostContext);
       this.onhostcontextchanged?.(this.hostContext);
     }
   }
 }
 
-/* === zip.js === */
+exports.McpAppBridge = McpAppBridge;
+});
+
+__define("zip.js", function(exports) {
 /**
- * Zero-dependency browser OOXML/ZIP reader powered by Chromium's native
- * `DecompressionStream("deflate-raw")` and `DOMParser`.
+ * Zero-dependency browser OOXML/ZIP reader & shared XML DOM helpers powered by
+ * Chromium's native `DecompressionStream` and `DOMParser`.
  */
 
 const MIME_BY_EXT = {
@@ -856,6 +1552,7 @@ const MIME_BY_EXT = {
   webp: "image/webp",
   bmp: "image/bmp"
 };
+
 function base64ToUint8Array(b64) {
   const bin = atob(String(b64).replace(/\s+/g, ""));
   const out = new Uint8Array(bin.length);
@@ -865,20 +1562,33 @@ function base64ToUint8Array(b64) {
   return out;
 }
 
-async function inflateRawBytes(compressed) {
-  const ds = new DecompressionStream("deflate-raw");
+async function inflateBytes(compressed, format = "deflate-raw") {
+  const ds = new DecompressionStream(format);
   const writer = ds.writable.getWriter();
-  writer.write(compressed);
-  writer.close();
   const reader = ds.readable.getReader();
+
+  const writePromise = (async () => {
+    try {
+      await writer.write(compressed);
+      await writer.close();
+    } catch {
+      // Ignore downstream abort; reader surfaces the error
+    }
+  })();
+
   const chunks = [];
   let total = 0;
-  while (true) {
-    const { value, done } = await reader.read();
-    if (done) break;
-    chunks.push(value);
-    total += value.byteLength;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } finally {
+    await writePromise;
   }
+
   const merged = new Uint8Array(total);
   let offset = 0;
   for (const c of chunks) {
@@ -887,6 +1597,98 @@ async function inflateRawBytes(compressed) {
   }
   return merged;
 }
+
+function qLocal(node, localName) {
+  if (!node || !node.children) return null;
+  for (const child of node.children) {
+    if (child.localName === localName) return child;
+  }
+  return null;
+}
+
+function qAllLocal(node, localName) {
+  const out = [];
+  if (!node || !node.children) return out;
+  for (const child of node.children) {
+    if (child.localName === localName) out.push(child);
+  }
+  return out;
+}
+
+function findFirstLocal(root, localName) {
+  if (!root) return null;
+  for (const el of root.getElementsByTagName("*")) {
+    if (el.localName === localName) return el;
+  }
+  return null;
+}
+
+function attrVal(el, name) {
+  if (!el || !el.attributes) return null;
+  for (const a of el.attributes) {
+    if (a.localName === name || a.name === name) return a.value;
+  }
+  return null;
+}
+
+function resolveRelPath(baseXmlPath, target) {
+  if (!target) return "";
+  if (/^https?:\/\/|^mailto:/i.test(target)) return target;
+  if (target.startsWith("/")) return target.slice(1);
+  const parts = baseXmlPath.split("/");
+  parts.pop();
+  for (const seg of target.split("/")) {
+    if (!seg || seg === ".") continue;
+    if (seg === "..") parts.pop();
+    else parts.push(seg);
+  }
+  return parts.join("/");
+}
+
+function parseRelsXml(relsDoc, baseXmlPath) {
+  const map = new Map();
+  if (!relsDoc) return map;
+  for (const rel of relsDoc.getElementsByTagName("*")) {
+    if (rel.localName !== "Relationship") continue;
+    const id = rel.getAttribute("Id");
+    const target = rel.getAttribute("Target");
+    const mode = rel.getAttribute("TargetMode");
+    const type = rel.getAttribute("Type") || "";
+    if (id && target) {
+      map.set(id, {
+        target: mode === "External" ? target : resolveRelPath(baseXmlPath, target),
+        external: mode === "External",
+        type
+      });
+    }
+  }
+  return map;
+}
+
+function parseThemeColorScheme(themeXml) {
+  const colors = new Map();
+  if (!themeXml) return colors;
+  const clrScheme = findFirstLocal(themeXml, "clrScheme");
+  if (!clrScheme) return colors;
+  for (const child of clrScheme.children) {
+    const name = child.localName;
+    const srgb = findFirstLocal(child, "srgbClr");
+    const sysClr = findFirstLocal(child, "sysClr");
+    const hex = srgb?.getAttribute("val") || sysClr?.getAttribute("lastClr");
+    if (hex && /^[0-9a-fA-F]{6}$/.test(hex)) {
+      colors.set(name, `#${hex}`);
+    }
+  }
+  // Common Word/PowerPoint aliases
+  if (colors.has("dk1") && !colors.has("tx1")) colors.set("tx1", colors.get("dk1"));
+  if (colors.has("lt1") && !colors.has("bg1")) colors.set("bg1", colors.get("lt1"));
+  if (colors.has("dk2") && !colors.has("tx2")) colors.set("tx2", colors.get("dk2"));
+  if (colors.has("lt2") && !colors.has("bg2")) colors.set("bg2", colors.get("lt2"));
+  if (colors.has("dk1") && !colors.has("text1")) colors.set("text1", colors.get("dk1"));
+  if (colors.has("lt1") && !colors.has("background1")) colors.set("background1", colors.get("lt1"));
+  return colors;
+}
+
 async function openZipArchive(bytes) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const view = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
@@ -920,13 +1722,16 @@ async function openZipArchive(bytes) {
     const commentLen = view.getUint16(ptr + 32, true);
     const localOffset = view.getUint32(ptr + 42, true);
 
-    const name = decoder.decode(u8.subarray(ptr + 46, ptr + 46 + nameLen));
+    const name = decoder
+      .decode(u8.subarray(ptr + 46, ptr + 46 + nameLen))
+      .replace(/^\/+/, "");
     ptr += 46 + nameLen + extraLen + commentLen;
 
     if (localOffset + 30 > u8.byteLength) continue;
     const lfNameLen = view.getUint16(localOffset + 26, true);
     const lfExtraLen = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + lfNameLen + lfExtraLen;
+    if (dataStart + compSize > u8.byteLength) continue;
     index.set(name, { method, compSize, uncompSize, dataStart });
   }
 
@@ -936,7 +1741,7 @@ async function openZipArchive(bytes) {
     if (!meta) return null;
     const slice = u8.subarray(meta.dataStart, meta.dataStart + meta.compSize);
     if (meta.method === 0) return slice;
-    if (meta.method === 8) return inflateRawBytes(slice);
+    if (meta.method === 8) return inflateBytes(slice, "deflate-raw");
     throw new Error(`Unsupported ZIP compression method ${meta.method} in ${normalized}`);
   }
 
@@ -949,7 +1754,11 @@ async function openZipArchive(bytes) {
   async function readXml(entryName) {
     const xmlStr = await readText(entryName);
     if (!xmlStr) return null;
-    return new DOMParser().parseFromString(xmlStr, "application/xml");
+    const doc = new DOMParser().parseFromString(xmlStr, "application/xml");
+    if (doc.querySelector("parsererror")) {
+      return null;
+    }
+    return doc;
   }
 
   async function readBlobUrl(entryName) {
@@ -975,52 +1784,106 @@ async function openZipArchive(bytes) {
     }
   };
 }
-function resolveRelPath(baseXmlPath, target) {
-  if (!target) return "";
-  if (/^https?:\/\/|^mailto:/i.test(target)) return target;
-  if (target.startsWith("/")) return target.slice(1);
-  const parts = baseXmlPath.split("/");
-  parts.pop(); // remove filename
-  for (const seg of target.split("/")) {
-    if (!seg || seg === ".") continue;
-    if (seg === "..") parts.pop();
-    else parts.push(seg);
-  }
-  return parts.join("/");
-}
 
-/* === parsers/docx.js === */
+exports.base64ToUint8Array = base64ToUint8Array;
+exports.inflateBytes = inflateBytes;
+exports.qLocal = qLocal;
+exports.qAllLocal = qAllLocal;
+exports.findFirstLocal = findFirstLocal;
+exports.attrVal = attrVal;
+exports.resolveRelPath = resolveRelPath;
+exports.parseRelsXml = parseRelsXml;
+exports.parseThemeColorScheme = parseThemeColorScheme;
+exports.openZipArchive = openZipArchive;
+});
+
+__define("parsers/docx.js", function(exports) {
 /**
- * High-fidelity OOXML Word (.docx) Parser & DOM Renderer
- * Supports headings + TOC anchors, run formatting, lists, merged tables,
- * cell shading, headers/footers, hyperlinks, and embedded media blobs.
+ * OOXML Word (.docx) Parser & DOM Renderer
+ * Supports headings + TOC anchors, numbering.xml ordered/bullet lists,
+ * theme1.xml colors, run formatting, merged tables, textboxes, headers/footers,
+ * hyperlinks via host openLink, and embedded media blobs.
  */
 
-function qLocal(node, localName) {
-  if (!node || !node.children) return null;
-  for (const child of node.children) {
-    if (child.localName === localName) return child;
-  }
-  return null;
-}
+const { openZipArchive, resolveRelPath, parseRelsXml, parseThemeColorScheme, qLocal, qAllLocal, attrVal } = __require("zip.js");
 
-function qAllLocal(node, localName) {
-  const out = [];
-  if (!node || !node.children) return out;
-  for (const child of node.children) {
-    if (child.localName === localName) out.push(child);
+function toRoman(num) {
+  const map = [
+    [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"],
+    [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+    [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]
+  ];
+  let n = Math.max(1, num);
+  let out = "";
+  for (const [val, sym] of map) {
+    while (n >= val) {
+      out += sym;
+      n -= val;
+    }
   }
   return out;
 }
 
-function attrVal(el, name) {
-  if (!el || !el.attributes) return null;
-  for (const a of el.attributes) {
-    if (a.localName === name || a.name === name) return a.value;
+function toAlpha(num) {
+  let n = Math.max(1, num);
+  let out = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    out = String.fromCharCode(97 + rem) + out;
+    n = Math.floor((n - 1) / 26);
   }
-  return null;
+  return out;
 }
-async function renderDocx(bytes, stageEl) {
+
+function formatNumberMarker(numFmt, count, lvlText = "%1.") {
+  if (numFmt === "bullet" || !numFmt) return "• ";
+  let formatted = String(count);
+  if (numFmt === "lowerLetter") formatted = toAlpha(count);
+  else if (numFmt === "upperLetter") formatted = toAlpha(count).toUpperCase();
+  else if (numFmt === "lowerRoman") formatted = toRoman(count).toLowerCase();
+  else if (numFmt === "upperRoman") formatted = toRoman(count);
+
+  if (lvlText && /%\d+/.test(lvlText)) {
+    return `${lvlText.replace(/%\d+/g, formatted)} `;
+  }
+  return `${formatted}. `;
+}
+
+function parseNumbering(numberingXml) {
+  const abstractMap = new Map();
+  const numMap = new Map();
+  if (!numberingXml) return { abstractMap, numMap };
+
+  for (const node of numberingXml.getElementsByTagName("*")) {
+    if (node.localName === "abstractNum") {
+      const absId = attrVal(node, "abstractNumId");
+      if (!absId) continue;
+      const levels = new Map();
+      for (const lvlEl of qAllLocal(node, "lvl")) {
+        const ilvl = Number(attrVal(lvlEl, "ilvl") || 0);
+        const startEl = qLocal(lvlEl, "start");
+        const numFmtEl = qLocal(lvlEl, "numFmt");
+        const lvlTextEl = qLocal(lvlEl, "lvlText");
+        levels.set(ilvl, {
+          start: Number(attrVal(startEl, "val") || 1),
+          numFmt: attrVal(numFmtEl, "val") || "bullet",
+          lvlText: attrVal(lvlTextEl, "val") || "%1."
+        });
+      }
+      abstractMap.set(absId, levels);
+    } else if (node.localName === "num") {
+      const numId = attrVal(node, "numId");
+      const absEl = qLocal(node, "abstractNumId");
+      const absId = attrVal(absEl, "val");
+      if (numId && absId) {
+        numMap.set(numId, absId);
+      }
+    }
+  }
+  return { abstractMap, numMap };
+}
+
+async function renderDocx(bytes, stageEl, options = {}) {
   const zip = await openZipArchive(bytes);
   const docXml = await zip.readXml("word/document.xml");
   if (!docXml) {
@@ -1028,21 +1891,15 @@ async function renderDocx(bytes, stageEl) {
     throw new Error("Invalid .docx file: missing word/document.xml");
   }
 
-  // Parse relationships (images & hyperlinks)
-  const relsMap = new Map();
-  const relsXml = await zip.readXml("word/_rels/document.xml.rels");
-  if (relsXml) {
-    for (const rel of relsXml.getElementsByTagName("Relationship")) {
-      const id = rel.getAttribute("Id");
-      const target = rel.getAttribute("Target");
-      const mode = rel.getAttribute("TargetMode");
-      if (id && target) {
-        relsMap.set(id, { target, external: mode === "External" });
-      }
-    }
-  }
+  const relsMap = parseRelsXml(
+    await zip.readXml("word/_rels/document.xml.rels"),
+    "word/document.xml"
+  );
+  const themeColors = parseThemeColorScheme(await zip.readXml("word/theme/theme1.xml"));
+  const numbering = parseNumbering(await zip.readXml("word/numbering.xml"));
+  const listCounters = new Map();
 
-  // Parse style map (styleId -> heading level / name)
+  // Parse style map (styleId -> heading level / name / numPr)
   const styleMap = new Map();
   const stylesXml = await zip.readXml("word/styles.xml");
   if (stylesXml) {
@@ -1053,20 +1910,69 @@ async function renderDocx(bytes, stageEl) {
       const styleName = attrVal(nameEl, "val") || styleId || "";
       const pPr = qLocal(st, "pPr");
       const outlineLvlEl = pPr ? qLocal(pPr, "outlineLvl") : null;
+      const styleNumPr = pPr ? qLocal(pPr, "numPr") : null;
       let headingLevel = 0;
-      const hm = styleName.match(/^heading\s*([1-6])/i) || styleId?.match(/^Heading([1-6])/i) || styleName.match(/^标题\s*([1-6])/);
+      const hm =
+        styleName.match(/^heading\s*([1-6])/i) ||
+        styleId?.match(/^Heading([1-6])/i) ||
+        styleName.match(/^标题\s*([1-6])/);
       if (hm) headingLevel = Number(hm[1]);
       else if (/^title$/i.test(styleName) || styleId === "Title") headingLevel = 1;
       else if (outlineLvlEl) {
         const lv = Number(attrVal(outlineLvlEl, "val"));
         if (!Number.isNaN(lv) && lv >= 0 && lv <= 5) headingLevel = lv + 1;
       }
-      if (styleId) styleMap.set(styleId, { styleName, headingLevel });
+      if (styleId) {
+        styleMap.set(styleId, { styleName, headingLevel, numPr: styleNumPr });
+      }
     }
   }
 
   const outline = [];
   let headingCounter = 0;
+
+  function resolveColorVal(colorEl) {
+    if (!colorEl) return "";
+    const val = attrVal(colorEl, "val");
+    if (val && val !== "auto" && /^[0-9a-fA-F]{6}$/.test(val)) {
+      return `#${val}`;
+    }
+    const themeColor = attrVal(colorEl, "themeColor");
+    if (themeColor && themeColors.has(themeColor)) {
+      return themeColors.get(themeColor);
+    }
+    return "";
+  }
+
+  function nextListMarker(numPr) {
+    const ilvlEl = qLocal(numPr, "ilvl");
+    const numIdEl = qLocal(numPr, "numId");
+    const ilvl = Number(attrVal(ilvlEl, "val") || 0);
+    const numId = attrVal(numIdEl, "val");
+    if (!numId || numId === "0") return null;
+
+    const absId = numbering.numMap.get(numId);
+    const lvlDef = absId ? numbering.abstractMap.get(absId)?.get(ilvl) : null;
+    if (!lvlDef || lvlDef.numFmt === "bullet") {
+      return { ilvl, text: "• " };
+    }
+
+    const key = `${numId}:${ilvl}`;
+    const prev = listCounters.get(key);
+    const nextVal = prev === undefined ? lvlDef.start : prev + 1;
+    listCounters.set(key, nextVal);
+    // Reset deeper levels for this numId
+    for (const k of listCounters.keys()) {
+      if (k.startsWith(`${numId}:`)) {
+        const lvlNum = Number(k.split(":")[1]);
+        if (lvlNum > ilvl) listCounters.delete(k);
+      }
+    }
+    return {
+      ilvl,
+      text: formatNumberMarker(lvlDef.numFmt, nextVal, lvlDef.lvlText)
+    };
+  }
 
   async function renderRun(rEl) {
     const frag = document.createDocumentFragment();
@@ -1083,11 +1989,8 @@ async function renderDocx(bytes, stageEl) {
       if (strikeEl) decos.push("line-through");
       if (decos.length) span.style.textDecoration = decos.join(" ");
 
-      const colorEl = qLocal(rPr, "color");
-      const colorVal = attrVal(colorEl, "val");
-      if (colorVal && colorVal !== "auto" && /^[0-9a-fA-F]{6}$/.test(colorVal)) {
-        span.style.color = `#${colorVal}`;
-      }
+      const resolvedColor = resolveColorVal(qLocal(rPr, "color"));
+      if (resolvedColor) span.style.color = resolvedColor;
 
       const hlEl = qLocal(rPr, "highlight");
       const hlVal = attrVal(hlEl, "val");
@@ -1122,28 +2025,67 @@ async function renderDocx(bytes, stageEl) {
       } else if (ln === "br") {
         span.appendChild(document.createElement("br"));
       } else if (ln === "drawing" || ln === "pict") {
-        const blips = child.getElementsByTagName("*");
-        for (const b of blips) {
-          if (b.localName === "blip") {
-            const embedId = attrVal(b, "embed");
+        const seenTextboxes = new Set();
+        const UNSUPPORTED_IMG_RE = /\.(emf|wmf|tiff?)$/i;
+        for (const node of child.getElementsByTagName("*")) {
+          if (node.localName === "blip" || node.localName === "imagedata") {
+            const embedId =
+              node.localName === "blip"
+                ? attrVal(node, "embed")
+                : attrVal(node, "id") || attrVal(node, "relid");
             const rel = embedId ? relsMap.get(embedId) : null;
             if (rel && !rel.external) {
-              const mediaPath = resolveRelPath("word/document.xml", rel.target);
+              const mediaPath = rel.target.startsWith("word/")
+                ? rel.target
+                : resolveRelPath("word/document.xml", rel.target);
+              const mediaName = mediaPath.split("/").pop() || "image";
+              if (UNSUPPORTED_IMG_RE.test(mediaName)) {
+                const badge = document.createElement("span");
+                badge.className = "docx-vector-badge";
+                badge.textContent = `[Embedded vector graphic: ${mediaName}]`;
+                span.appendChild(badge);
+                continue;
+              }
               const blobUrl = await zip.readBlobUrl(mediaPath);
               if (blobUrl) {
                 const img = document.createElement("img");
                 img.src = blobUrl;
                 img.className = "docx-img";
-                img.alt = mediaPath.split("/").pop() || "Embedded image";
+                img.alt = mediaName;
                 span.appendChild(img);
               }
+            }
+          } else if (node.localName === "txbxContent") {
+            // Avoid double-rendering mc:Fallback inside mc:AlternateContent in XML DOM
+            let inFallback = false;
+            for (let anc = node.parentElement; anc; anc = anc.parentElement) {
+              if (anc.localName === "Fallback") {
+                inFallback = true;
+                break;
+              }
+            }
+            if (inFallback || seenTextboxes.has(node)) continue;
+            seenTextboxes.add(node);
+            const box = document.createElement("div");
+            box.className = "docx-textbox";
+            for (const sub of node.children) {
+              if (sub.localName === "p") {
+                box.appendChild(await renderParagraph(sub));
+              } else if (sub.localName === "tbl") {
+                box.appendChild(await renderTable(sub));
+              }
+            }
+            if (box.textContent?.trim() || box.querySelector("img")) {
+              frag.appendChild(box);
             }
           }
         }
       }
     }
 
-    frag.appendChild(span);
+    if (span.childNodes.length > 0) {
+      frag.appendChild(span);
+    }
     return frag;
   }
 
@@ -1153,7 +2095,7 @@ async function renderDocx(bytes, stageEl) {
     const styleId = attrVal(pStyleEl, "val");
     const styleInfo = styleId ? styleMap.get(styleId) : null;
     const headingLvl = styleInfo?.headingLevel || 0;
-    const isList = Boolean(pPr && qLocal(pPr, "numPr"));
+    const numPr = (pPr ? qLocal(pPr, "numPr") : null) || styleInfo?.numPr || null;
 
     const tag = headingLvl >= 1 && headingLvl <= 4 ? `h${headingLvl}` : "p";
     const el = document.createElement(tag);
@@ -1179,13 +2121,18 @@ async function renderDocx(bytes, stageEl) {
       }
     }
 
-    if (isList) {
-      const bullet = document.createElement("span");
-      bullet.textContent = "• ";
-      bullet.style.fontWeight = "700";
-      bullet.style.marginRight = "4px";
-      el.style.paddingLeft = el.style.paddingLeft || "20px";
-      el.appendChild(bullet);
+    if (numPr) {
+      const marker = nextListMarker(numPr);
+      if (marker) {
+        const markerSpan = document.createElement("span");
+        markerSpan.textContent = marker.text;
+        markerSpan.style.fontWeight = "700";
+        markerSpan.style.marginRight = "4px";
+        if (!el.style.paddingLeft) {
+          el.style.paddingLeft = `${20 + marker.ilvl * 18}px`;
+        }
+        el.appendChild(markerSpan);
+      }
     }
 
     for (const child of pEl.children) {
@@ -1197,10 +2144,14 @@ async function renderDocx(bytes, stageEl) {
         const a = document.createElement("a");
         a.style.color = "var(--accent)";
         a.style.textDecoration = "underline";
-        if (rel?.target) {
+        a.style.cursor = "pointer";
+        if (rel?.target && /^https?:\/\/|^mailto:/i.test(rel.target)) {
           a.href = rel.target;
           a.title = rel.target;
-          a.addEventListener("click", (ev) => ev.preventDefault());
+          a.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            options.onOpenLink?.(rel.target);
+          });
         }
         for (const sub of qAllLocal(child, "r")) {
           a.appendChild(await renderRun(sub));
@@ -1211,7 +2162,7 @@ async function renderDocx(bytes, stageEl) {
 
     const plain = (el.textContent || "").trim();
     if (!plain && !el.querySelector("img")) {
-      el.innerHTML = "&nbsp;";
+      el.appendChild(document.createTextNode("\u00a0"));
     } else if (headingLvl >= 1 && headingLvl <= 4 && plain) {
       const id = `docx-h-${++headingCounter}`;
       el.id = id;
@@ -1225,8 +2176,6 @@ async function renderDocx(bytes, stageEl) {
     const table = document.createElement("table");
     table.className = "docx-table";
     const rows = qAllLocal(tblEl, "tr");
-
-    // Track vertical merge anchors per grid column
     const activeVMerge = new Map();
 
     for (let rIdx = 0; rIdx < rows.length; rIdx++) {
@@ -1288,7 +2237,6 @@ async function renderDocx(bytes, stageEl) {
   const page = document.createElement("article");
   page.className = "docx-page";
 
-  // Optional header1
   const headerXml = await zip.readXml("word/header1.xml");
   if (headerXml) {
     const hdrText = (headerXml.documentElement?.textContent || "").trim();
@@ -1300,10 +2248,7 @@ async function renderDocx(bytes, stageEl) {
     }
   }
 
-  const bodyEl = docXml.getElementsByTagName("*")[0]
-    ? qLocal(docXml.documentElement, "body")
-    : null;
-
+  const bodyEl = docXml.documentElement ? qLocal(docXml.documentElement, "body") : null;
   if (bodyEl) {
     for (const node of bodyEl.children) {
       if (node.localName === "p") {
@@ -1314,7 +2259,6 @@ async function renderDocx(bytes, stageEl) {
     }
   }
 
-  // Optional footer1
   const footerXml = await zip.readXml("word/footer1.xml");
   if (footerXml) {
     const ftrText = (footerXml.documentElement?.textContent || "").trim();
@@ -1332,16 +2276,23 @@ async function renderDocx(bytes, stageEl) {
 
   return {
     outline,
+    searchRoot: page,
     dispose: () => zip.dispose()
   };
 }
 
-/* === parsers/xlsx.js === */
+exports.renderDocx = renderDocx;
+});
+
+__define("parsers/xlsx.js", function(exports) {
 /**
  * Interactive OOXML Spreadsheet (.xlsx) & Delimited (.csv/.tsv) Renderer
- * Features multi-sheet tabs, Excel serial date formatting, merged cells,
- * search filtering, numeric summary stats, and cell-range Markdown selection.
+ * Features multi-sheet tabs, merged cells (<mergeCells>), Excel serial dates,
+ * sticky headers, live row filter with text highlight, numeric stats,
+ * cell-range Markdown selection, and inline CSV editing/saving via host write.
  */
+
+const { openZipArchive, parseRelsXml } = __require("zip.js");
 
 function colLettersToIndex(letters) {
   let col = 0;
@@ -1350,6 +2301,7 @@ function colLettersToIndex(letters) {
   }
   return col - 1;
 }
+
 function indexToColLetters(index) {
   let n = index + 1;
   let s = "";
@@ -1365,6 +2317,19 @@ function parseCellRef(ref) {
   const m = /^([A-Za-z]+)(\d+)$/.exec(ref || "");
   if (!m) return { r: 0, c: 0 };
   return { c: colLettersToIndex(m[1]), r: Number(m[2]) - 1 };
+}
+
+function parseMergeRange(ref) {
+  const parts = String(ref || "").split(":");
+  if (parts.length !== 2) return null;
+  const a = parseCellRef(parts[0]);
+  const b = parseCellRef(parts[1]);
+  return {
+    r1: Math.min(a.r, b.r),
+    c1: Math.min(a.c, b.c),
+    r2: Math.max(a.r, b.r),
+    c2: Math.max(a.c, b.c)
+  };
 }
 
 function formatExcelDateSerial(serial) {
@@ -1383,6 +2348,7 @@ function isDateNumFmt(numFmtId, code = "") {
   const cleaned = code.replace(/"[^"]*"/g, "").replace(/\[[^\]]*\]/g, "");
   return /[ymdhs]/i.test(cleaned) && !/[#0]/.test(cleaned);
 }
+
 function parseDelimitedText(text, delimiter = ",") {
   const rows = [];
   let row = [];
@@ -1423,6 +2389,50 @@ function parseDelimitedText(text, delimiter = ",") {
   return rows;
 }
 
+function serializeDelimitedRows(rows, delimiter = ",") {
+  return rows
+    .map((row) =>
+      row
+        .map((cell) => {
+          const s = String(cell ?? "");
+          if (s.includes(delimiter) || s.includes('"') || s.includes("\n") || s.includes("\r")) {
+            return `"${s.replace(/"/g, '""')}"`;
+          }
+          return s;
+        })
+        .join(delimiter)
+    )
+    .join("\n");
+}
+
+function appendHighlightedText(td, text, queryLower) {
+  if (!queryLower) {
+    td.textContent = text;
+    return;
+  }
+  const lower = text.toLowerCase();
+  let start = 0;
+  let pos = lower.indexOf(queryLower, start);
+  if (pos < 0) {
+    td.textContent = text;
+    return;
+  }
+  while (pos >= 0) {
+    if (pos > start) {
+      td.appendChild(document.createTextNode(text.slice(start, pos)));
+    }
+    const mark = document.createElement("mark");
+    mark.className = "hl";
+    mark.textContent = text.slice(pos, pos + queryLower.length);
+    td.appendChild(mark);
+    start = pos + queryLower.length;
+    pos = lower.indexOf(queryLower, start);
+  }
+  if (start < text.length) {
+    td.appendChild(document.createTextNode(text.slice(start)));
+  }
+}
+
 async function parseXlsxWorkbook(bytes) {
   const zip = await openZipArchive(bytes);
   try {
@@ -1439,7 +2449,6 @@ async function parseXlsxWorkbook(bytes) {
       }
     }
 
-    // Styles: detect date formats
     const customFmts = new Map();
     const xfDateFlags = [];
     const stylesXml = await zip.readXml("xl/styles.xml");
@@ -1462,16 +2471,10 @@ async function parseXlsxWorkbook(bytes) {
       }
     }
 
-    // Workbook relationships
-    const relMap = new Map();
-    const wbRels = await zip.readXml("xl/_rels/workbook.xml.rels");
-    if (wbRels) {
-      for (const rel of wbRels.getElementsByTagName("Relationship")) {
-        const id = rel.getAttribute("Id");
-        const target = rel.getAttribute("Target");
-        if (id && target) relMap.set(id, resolveRelPath("xl/workbook.xml", target));
-      }
-    }
+    const relMap = parseRelsXml(
+      await zip.readXml("xl/_rels/workbook.xml.rels"),
+      "xl/workbook.xml"
+    );
 
     const wbXml = await zip.readXml("xl/workbook.xml");
     const sheets = [];
@@ -1484,7 +2487,8 @@ async function parseXlsxWorkbook(bytes) {
         for (const a of sh.attributes) {
           if (a.localName === "id") rId = a.value;
         }
-        const sheetPath = (rId && relMap.get(rId)) || `xl/worksheets/sheet${fallbackIdx}.xml`;
+        const sheetPath =
+          (rId && relMap.get(rId)?.target) || `xl/worksheets/sheet${fallbackIdx}.xml`;
         fallbackIdx++;
 
         const wsXml = await zip.readXml(sheetPath);
@@ -1543,13 +2547,23 @@ async function parseXlsxWorkbook(bytes) {
           }
         }
 
-        // Normalize row widths
+        const merges = [];
+        for (const mc of wsXml.getElementsByTagName("*")) {
+          if (mc.localName !== "mergeCell") continue;
+          const m = parseMergeRange(mc.getAttribute("ref"));
+          if (m && (m.r2 > m.r1 || m.c2 > m.c1)) {
+            merges.push(m);
+            maxCol = Math.max(maxCol, m.c2 + 1);
+            while (grid.length <= m.r2) grid.push([]);
+          }
+        }
+
         for (const r of grid) {
           for (let c = 0; c < maxCol; c++) {
             if (r[c] === undefined) r[c] = "";
           }
         }
-        sheets.push({ name, rows: grid, colCount: maxCol });
+        sheets.push({ name, rows: grid, colCount: maxCol, merges });
       }
     }
     return sheets;
@@ -1557,20 +2571,24 @@ async function parseXlsxWorkbook(bytes) {
     zip.dispose();
   }
 }
+
 async function renderSpreadsheet(bytes, format, filename, stageEl, options = {}) {
+  const delimiter = filename.toLowerCase().endsWith(".tsv") ? "\t" : ",";
   let sheets = [];
   if (format === "csv") {
-    const text = new TextDecoder("utf-8").decode(bytes);
-    const sep = filename.toLowerCase().endsWith(".tsv") ? "\t" : ",";
-    const rows = parseDelimitedText(text, sep);
+    const text = new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, "");
+    const rows = parseDelimitedText(text, delimiter);
     const colCount = rows.reduce((m, r) => Math.max(m, r.length), 0);
-    sheets = [{ name: filename, rows, colCount }];
+    for (const r of rows) {
+      while (r.length < colCount) r.push("");
+    }
+    sheets = [{ name: filename, rows, colCount, merges: [] }];
   } else {
     sheets = await parseXlsxWorkbook(bytes);
   }
 
   if (!sheets.length) {
-    sheets = [{ name: "Sheet1", rows: [], colCount: 0 }];
+    sheets = [{ name: "Sheet1", rows: [], colCount: 0, merges: [] }];
   }
 
   let activeIdx = 0;
@@ -1582,6 +2600,7 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
   let anchorCell = null;
   let focusCell = null;
   let filterQuery = "";
+  let dirtyCsv = false;
 
   const wrapper = document.createElement("div");
   wrapper.className = "xlsx-wrapper";
@@ -1595,11 +2614,33 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
   const tabsEl = document.createElement("div");
   tabsEl.className = "sheet-tabs";
 
+  const footerRight = document.createElement("div");
+  footerRight.className = "xlsx-footer-right";
+
   const statsEl = document.createElement("div");
   statsEl.className = "xlsx-stats";
 
+  const saveCsvBtn = document.createElement("button");
+  saveCsvBtn.className = "btn btn-primary";
+  saveCsvBtn.style.display = "none";
+  saveCsvBtn.textContent = "Save Changes";
+  saveCsvBtn.onclick = async () => {
+    if (!options.onSaveCsv) return;
+    saveCsvBtn.disabled = true;
+    try {
+      const content = serializeDelimitedRows(sheets[0].rows, delimiter);
+      await options.onSaveCsv(content);
+      dirtyCsv = false;
+      saveCsvBtn.style.display = "none";
+    } finally {
+      saveCsvBtn.disabled = false;
+    }
+  };
+
+  footerRight.appendChild(statsEl);
+  footerRight.appendChild(saveCsvBtn);
   footer.appendChild(tabsEl);
-  footer.appendChild(statsEl);
+  footer.appendChild(footerRight);
   wrapper.appendChild(scrollArea);
   wrapper.appendChild(footer);
 
@@ -1625,7 +2666,9 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
     for (let r = range.r1; r <= range.r2; r++) {
       const cells = [];
       for (let c = range.c1; c <= range.c2; c++) {
-        const v = String(sh.rows[r]?.[c] ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+        const v = String(sh.rows[r]?.[c] ?? "")
+          .replace(/\|/g, "\\|")
+          .replace(/\r?\n/g, " ");
         cells.push(v);
         const n = Number(v);
         if (v !== "" && !Number.isNaN(n)) nums.push(n);
@@ -1651,11 +2694,67 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
     });
   }
 
+  function buildMergeMaps(merges) {
+    const anchors = new Map();
+    const covered = new Set();
+    for (const m of merges || []) {
+      anchors.set(`${m.r1}:${m.c1}`, {
+        rowSpan: m.r2 - m.r1 + 1,
+        colSpan: m.c2 - m.c1 + 1
+      });
+      for (let r = m.r1; r <= m.r2; r++) {
+        for (let c = m.c1; c <= m.c2; c++) {
+          if (r !== m.r1 || c !== m.c1) covered.add(`${r}:${c}`);
+        }
+      }
+    }
+    return { anchors, covered };
+  }
+
+  function startCellEdit(td, r, c) {
+    const sh = sheets[activeIdx];
+    const currentVal = String(sh.rows[r]?.[c] ?? "");
+    td.classList.add("editing-cell");
+    td.textContent = "";
+    const input = document.createElement("input");
+    input.className = "cell-editor";
+    input.value = currentVal;
+    td.appendChild(input);
+    input.focus();
+    input.select();
+
+    let committed = false;
+    const finish = (save) => {
+      if (committed) return;
+      committed = true;
+      if (save && input.value !== currentVal) {
+        sh.rows[r][c] = input.value;
+        dirtyCsv = true;
+        saveCsvBtn.style.display = "inline-flex";
+      }
+      renderActiveSheet();
+      if (anchorCell) emitRangeSelection();
+    };
+
+    input.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter") {
+        ev.preventDefault();
+        finish(true);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        finish(false);
+      }
+    });
+    input.addEventListener("blur", () => finish(true));
+  }
+
   function renderActiveSheet() {
     const sh = sheets[activeIdx];
     const maxRenderRows = 1500;
     const cols = Math.max(1, sh.colCount);
     const q = filterQuery.trim().toLowerCase();
+    const canEditCsv = format === "csv" && Boolean(options.canWrite);
+    const mergeMaps = !q ? buildMergeMaps(sh.merges) : { anchors: new Map(), covered: new Set() };
 
     const table = document.createElement("table");
     table.className = "xlsx-table";
@@ -1678,6 +2777,7 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
     const tbody = document.createElement("tbody");
     const range = computeRange();
     let shownRows = 0;
+    let matchCount = 0;
 
     for (let r = 0; r < sh.rows.length && shownRows < maxRenderRows; r++) {
       const rowData = sh.rows[r] || [];
@@ -1694,22 +2794,31 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
       tr.appendChild(rh);
 
       for (let c = 0; c < cols; c++) {
+        const cellKey = `${r}:${c}`;
+        if (mergeMaps.covered.has(cellKey)) continue;
+
         const td = document.createElement("td");
+        const mergeInfo = mergeMaps.anchors.get(cellKey);
+        if (mergeInfo) {
+          if (mergeInfo.colSpan > 1) td.colSpan = mergeInfo.colSpan;
+          if (mergeInfo.rowSpan > 1) td.rowSpan = mergeInfo.rowSpan;
+          td.classList.add("merged-cell");
+        }
+
         const val = String(rowData[c] ?? "");
-        td.textContent = val;
+        if (q && val.toLowerCase().includes(q)) {
+          matchCount++;
+          appendHighlightedText(td, val, q);
+        } else {
+          td.textContent = val;
+        }
         if (val !== "" && !Number.isNaN(Number(val))) {
-          td.className = "num";
+          td.classList.add("num");
         }
         if (r === 0) {
           td.style.fontWeight = "600";
         }
-        if (
-          range &&
-          r >= range.r1 &&
-          r <= range.r2 &&
-          c >= range.c1 &&
-          c <= range.c2
-        ) {
+        if (range && r >= range.r1 && r <= range.r2 && c >= range.c1 && c <= range.c2) {
           td.classList.add("selected-cell");
         }
         td.addEventListener("click", (ev) => {
@@ -1722,6 +2831,13 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
           renderActiveSheet();
           emitRangeSelection();
         });
+        if (canEditCsv) {
+          td.title = "Double-click to edit cell";
+          td.addEventListener("dblclick", (ev) => {
+            ev.stopPropagation();
+            startCellEdit(td, r, c);
+          });
+        }
         tr.appendChild(td);
       }
       tbody.appendChild(tr);
@@ -1732,24 +2848,29 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
     scrollArea.appendChild(table);
 
     if (!anchorCell) {
-      statsEl.textContent = `${sh.rows.length} rows × ${sh.colCount} cols${sh.rows.length > maxRenderRows ? ` (showing first ${maxRenderRows})` : ""} — Click & Shift+Click cells to quote to AI`;
+      const editHint = canEditCsv ? " • Double-click cell to edit" : "";
+      statsEl.textContent = `${sh.rows.length} rows × ${sh.colCount} cols${sh.rows.length > maxRenderRows ? ` (showing first ${maxRenderRows})` : ""}${editHint}`;
     }
 
-    // Sheet tabs
     tabsEl.innerHTML = "";
     sheets.forEach((s, idx) => {
       const btn = document.createElement("button");
       btn.className = `sheet-tab${idx === activeIdx ? " active" : ""}`;
       btn.textContent = s.name;
-      btn.addEventListener("click", () => {
-        activeIdx = idx;
-        anchorCell = null;
-        focusCell = null;
-        options.onSelectionChange?.(null);
-        renderActiveSheet();
-      });
+      btn.addEventListener("click", () => switchSheet(idx));
       tabsEl.appendChild(btn);
     });
+
+    return matchCount;
+  }
+
+  function switchSheet(idx) {
+    activeIdx = idx;
+    anchorCell = null;
+    focusCell = null;
+    options.onSelectionChange?.(null);
+    const hits = renderActiveSheet();
+    options.onSearchCount?.(filterQuery.trim() ? hits : null);
   }
 
   stageEl.innerHTML = "";
@@ -1761,38 +2882,85 @@ async function renderSpreadsheet(bytes, format, filename, stageEl, options = {})
       id: `sheet-${idx}`,
       level: 1,
       text: `${s.name} (${s.rows.length}r)`,
-      onSelect: () => {
-        activeIdx = idx;
-        renderActiveSheet();
-      }
+      onSelect: () => switchSheet(idx)
     })),
     setFilter: (q) => {
       filterQuery = q;
-      renderActiveSheet();
+      const hits = renderActiveSheet();
+      return q.trim() ? hits : 0;
     },
+    isDirty: () => dirtyCsv,
     dispose: () => {}
   };
 }
 
-/* === parsers/pptx.js === */
+exports.indexToColLetters = indexToColLetters;
+exports.parseDelimitedText = parseDelimitedText;
+exports.serializeDelimitedRows = serializeDelimitedRows;
+exports.renderSpreadsheet = renderSpreadsheet;
+});
+
+__define("parsers/pptx.js", function(exports) {
 /**
  * OOXML Presentation (.pptx) Renderer
- * Supports both Single-Slide Deck Mode (with ←/→ keyboard navigation & Speaker Notes)
- * and Waterfall Storyboard Mode, preserving EMU geometry, colors, tables, and media.
+ * Supports Single-Slide Deck Mode (←/→ navigation & Speaker Notes) and Waterfall Mode,
+ * honoring presentation.xml slide order, slideLayout placeholder inheritance,
+ * grpSp group shape coordinates, theme1.xml colors, tables, and embedded images.
  */
 
-function findFirstLocal(root, localName) {
-  if (!root) return null;
-  for (const el of root.getElementsByTagName("*")) {
-    if (el.localName === localName) return el;
-  }
-  return null;
+const { openZipArchive, parseRelsXml, parseThemeColorScheme, findFirstLocal, attrVal } = __require("zip.js");
+
+function extractXfrm(node) {
+  const xfrm = findFirstLocal(node, "xfrm");
+  if (!xfrm) return null;
+  const off = findFirstLocal(xfrm, "off");
+  const ext = findFirstLocal(xfrm, "ext");
+  const chOff = findFirstLocal(xfrm, "chOff");
+  const chExt = findFirstLocal(xfrm, "chExt");
+  if (!off && !ext) return null;
+  return {
+    x: Number(off?.getAttribute("x") ?? 0),
+    y: Number(off?.getAttribute("y") ?? 0),
+    cx: Number(ext?.getAttribute("cx") ?? 0),
+    cy: Number(ext?.getAttribute("cy") ?? 0),
+    chX: Number(chOff?.getAttribute("x") ?? 0),
+    chY: Number(chOff?.getAttribute("y") ?? 0),
+    chCx: Number(chExt?.getAttribute("cx") ?? 0),
+    chCy: Number(chExt?.getAttribute("cy") ?? 0)
+  };
 }
+
+function parseLayoutPlaceholders(layoutXml) {
+  const map = new Map();
+  if (!layoutXml) return map;
+  const spTree = findFirstLocal(layoutXml, "spTree");
+  if (!spTree) return map;
+  for (const child of spTree.children) {
+    if (child.localName !== "sp" && child.localName !== "pic") continue;
+    const ph = findFirstLocal(child, "ph");
+    if (!ph) continue;
+    const phType = ph.getAttribute("type") || "";
+    const phIdx = ph.getAttribute("idx") || "";
+    const box = extractXfrm(child);
+    if (!box) continue;
+    if (phIdx) map.set(`idx:${phIdx}`, box);
+    if (phType && !map.has(`type:${phType}`)) map.set(`type:${phType}`, box);
+  }
+  return map;
+}
+
 async function renderPptx(bytes, stageEl, options = {}) {
   const zip = await openZipArchive(bytes);
   const presXml = await zip.readXml("ppt/presentation.xml");
-  let slideCx = 12192000; // Default 16:9 EMU width
+  const presRels = parseRelsXml(
+    await zip.readXml("ppt/_rels/presentation.xml.rels"),
+    "ppt/presentation.xml"
+  );
+  const themeColors = parseThemeColorScheme(await zip.readXml("ppt/theme/theme1.xml"));
+
+  let slideCx = 12192000;
   let slideCy = 6858000;
+  let slidePaths = [];
 
   if (presXml) {
     const sldSz = findFirstLocal(presXml, "sldSz");
@@ -1800,71 +2968,136 @@ async function renderPptx(bytes, stageEl, options = {}) {
       slideCx = Number(sldSz.getAttribute("cx") || slideCx);
       slideCy = Number(sldSz.getAttribute("cy") || slideCy);
     }
+    const sldIdLst = findFirstLocal(presXml, "sldIdLst");
+    if (sldIdLst) {
+      for (const sldId of sldIdLst.children) {
+        if (sldId.localName !== "sldId") continue;
+        const rId = attrVal(sldId, "id");
+        const rel = rId ? presRels.get(rId) : null;
+        if (rel?.target && zip.has(rel.target)) {
+          slidePaths.push(rel.target);
+        }
+      }
+    }
   }
+
+  if (!slidePaths.length) {
+    slidePaths = zip
+      .entries()
+      .filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
+      .sort((a, b) => {
+        const na = Number(a.match(/slide(\d+)\.xml/)[1]);
+        const nb = Number(b.match(/slide(\d+)\.xml/)[1]);
+        return na - nb;
+      });
+  }
+
   const aspectPct = Math.max(45, Math.min(80, (slideCy / slideCx) * 100));
-
-  const slidePaths = zip
-    .entries()
-    .filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
-    .sort((a, b) => {
-      const na = Number(a.match(/slide(\d+)\.xml/)[1]);
-      const nb = Number(b.match(/slide(\d+)\.xml/)[1]);
-      return na - nb;
-    });
-
+  const layoutCache = new Map();
   const slidesData = [];
+
+  async function getLayoutMap(layoutPath) {
+    if (!layoutPath) return new Map();
+    if (!layoutCache.has(layoutPath)) {
+      const xml = await zip.readXml(layoutPath);
+      layoutCache.set(layoutPath, parseLayoutPlaceholders(xml));
+    }
+    return layoutCache.get(layoutPath);
+  }
+
+  function resolveColor(rPr) {
+    if (!rPr) return "";
+    const srgb = findFirstLocal(rPr, "srgbClr");
+    if (srgb?.getAttribute("val")) return `#${srgb.getAttribute("val")}`;
+    const scheme = findFirstLocal(rPr, "schemeClr");
+    const schemeVal = scheme?.getAttribute("val");
+    if (schemeVal && themeColors.has(schemeVal)) return themeColors.get(schemeVal);
+    return "";
+  }
 
   for (let i = 0; i < slidePaths.length; i++) {
     const sPath = slidePaths[i];
     const sXml = await zip.readXml(sPath);
     if (!sXml) continue;
 
-    // Slide relationships for images
-    const relMap = new Map();
-    const relPath = `ppt/slides/_rels/${sPath.split("/").pop()}.rels`;
-    const rXml = await zip.readXml(relPath);
-    if (rXml) {
-      for (const rel of rXml.getElementsByTagName("Relationship")) {
-        const id = rel.getAttribute("Id");
-        const target = rel.getAttribute("Target");
-        if (id && target) relMap.set(id, resolveRelPath(sPath, target));
-      }
+    const relMap = parseRelsXml(
+      await zip.readXml(`ppt/slides/_rels/${sPath.split("/").pop()}.rels`),
+      sPath
+    );
+
+    let layoutPath = null;
+    let notesPath = null;
+    for (const rel of relMap.values()) {
+      if (!layoutPath && rel.type.endsWith("/slideLayout")) layoutPath = rel.target;
+      if (!notesPath && rel.type.endsWith("/notesSlide")) notesPath = rel.target;
     }
+    const layoutPlaceholders = await getLayoutMap(layoutPath);
 
     const shapes = [];
     let slideTitle = "";
 
-    const spTree = findFirstLocal(sXml, "spTree");
-    if (spTree) {
-      for (const child of spTree.children) {
+    async function collectShapes(parentNode, transform) {
+      for (const child of parentNode.children) {
         const ln = child.localName;
+        if (ln === "grpSp") {
+          const grpBox = extractXfrm(child);
+          let nextTransform = transform;
+          if (grpBox && grpBox.cx > 0 && grpBox.cy > 0) {
+            const chCx = grpBox.chCx || grpBox.cx;
+            const chCy = grpBox.chCy || grpBox.cy;
+            nextTransform = {
+              x: transform.x + ((grpBox.x - transform.chX) * transform.scaleX),
+              y: transform.y + ((grpBox.y - transform.chY) * transform.scaleY),
+              chX: grpBox.chX,
+              chY: grpBox.chY,
+              scaleX: transform.scaleX * (grpBox.cx / chCx),
+              scaleY: transform.scaleY * (grpBox.cy / chCy)
+            };
+          }
+          await collectShapes(child, nextTransform);
+          continue;
+        }
         if (ln !== "sp" && ln !== "pic" && ln !== "graphicFrame") continue;
-
-        const xfrm = findFirstLocal(child, "xfrm");
-        const off = xfrm ? findFirstLocal(xfrm, "off") : null;
-        const ext = xfrm ? findFirstLocal(xfrm, "ext") : null;
-
-        const xPct = off ? (Number(off.getAttribute("x") || 0) / slideCx) * 100 : 6;
-        const yPct = off ? (Number(off.getAttribute("y") || 0) / slideCy) * 100 : 8 + shapes.length * 16;
-        const wPct = ext ? (Number(ext.getAttribute("cx") || 0) / slideCx) * 100 : 88;
-        const hPct = ext ? (Number(ext.getAttribute("cy") || 0) / slideCy) * 100 : 18;
 
         const ph = findFirstLocal(child, "ph");
         const phType = ph ? ph.getAttribute("type") || "" : "";
+        const phIdx = ph ? ph.getAttribute("idx") || "" : "";
         const isTitle = phType === "title" || phType === "ctrTitle";
+
+        let box = extractXfrm(child);
+        if (!box && ph) {
+          box =
+            (phIdx && layoutPlaceholders.get(`idx:${phIdx}`)) ||
+            (phType && layoutPlaceholders.get(`type:${phType}`)) ||
+            null;
+        }
+
+        const rawX = box ? transform.x + (box.x - transform.chX) * transform.scaleX : slideCx * 0.06;
+        const rawY = box
+          ? transform.y + (box.y - transform.chY) * transform.scaleY
+          : slideCy * (0.08 + shapes.length * 0.16);
+        const rawW = box && box.cx > 0 ? box.cx * transform.scaleX : slideCx * 0.88;
+        const rawH = box && box.cy > 0 ? box.cy * transform.scaleY : slideCy * 0.18;
+
+        const xPct = (rawX / slideCx) * 100;
+        const yPct = (rawY / slideCy) * 100;
+        const wPct = (rawW / slideCx) * 100;
+        const hPct = (rawH / slideCy) * 100;
 
         if (ln === "pic") {
           const blip = findFirstLocal(child, "blip");
-          let embedId = null;
-          if (blip) {
-            for (const a of blip.attributes) {
-              if (a.localName === "embed") embedId = a.value;
+          const embedId = blip ? attrVal(blip, "embed") : null;
+          const mediaRel = embedId ? relMap.get(embedId) : null;
+          if (mediaRel && !mediaRel.external) {
+            const mediaName = mediaRel.target.split("/").pop() || "image";
+            if (/\.(emf|wmf|tiff?)$/i.test(mediaName)) {
+              shapes.push({ type: "vector", xPct, yPct, wPct, hPct, mediaName });
+            } else {
+              const imgUrl = await zip.readBlobUrl(mediaRel.target);
+              if (imgUrl) {
+                shapes.push({ type: "image", xPct, yPct, wPct, hPct, imgUrl });
+              }
             }
-          }
-          const mediaTarget = embedId ? relMap.get(embedId) : null;
-          const imgUrl = mediaTarget ? await zip.readBlobUrl(mediaTarget) : null;
-          if (imgUrl) {
-            shapes.push({ type: "image", xPct, yPct, wPct, hPct, imgUrl });
           }
           continue;
         }
@@ -1887,7 +3120,6 @@ async function renderPptx(bytes, stageEl, options = {}) {
           continue;
         }
 
-        // Text shape (`sp`)
         const paragraphs = [];
         const txBody = findFirstLocal(child, "txBody");
         if (txBody) {
@@ -1896,27 +3128,30 @@ async function renderPptx(bytes, stageEl, options = {}) {
             const pPr = findFirstLocal(p, "pPr");
             const lvl = Number(pPr?.getAttribute("lvl") || 0);
             const algn = pPr?.getAttribute("algn") || "";
-            const hasBullet = Boolean(pPr && (findFirstLocal(pPr, "buChar") || findFirstLocal(pPr, "buAutoNum")));
+            const hasBullet = Boolean(
+              pPr && (findFirstLocal(pPr, "buChar") || findFirstLocal(pPr, "buAutoNum"))
+            );
 
             const runs = [];
             for (const r of p.children) {
-              if (r.localName !== "r") continue;
+              if (r.localName !== "r" && r.localName !== "fld") continue;
               const rPr = findFirstLocal(r, "rPr");
               const tEl = findFirstLocal(r, "t");
               const txt = tEl?.textContent || "";
               if (!txt) continue;
-
-              let hexColor = "";
-              const srgb = rPr ? findFirstLocal(rPr, "srgbClr") : null;
-              if (srgb?.getAttribute("val")) hexColor = `#${srgb.getAttribute("val")}`;
 
               const szHundredths = Number(rPr?.getAttribute("sz") || 0);
               runs.push({
                 text: txt,
                 bold: rPr?.getAttribute("b") === "1" || isTitle,
                 italic: rPr?.getAttribute("i") === "1",
-                fontSizePx: szHundredths > 0 ? Math.round((szHundredths / 100) * 0.95) : isTitle ? 24 : 14,
-                color: hexColor
+                fontSizePx:
+                  szHundredths > 0
+                    ? Math.round((szHundredths / 100) * 0.95)
+                    : isTitle
+                      ? 24
+                      : 14,
+                color: resolveColor(rPr)
               });
             }
 
@@ -1934,9 +3169,21 @@ async function renderPptx(bytes, stageEl, options = {}) {
       }
     }
 
-    // Speaker notes
+    const spTree = findFirstLocal(sXml, "spTree");
+    if (spTree) {
+      await collectShapes(spTree, {
+        x: 0,
+        y: 0,
+        chX: 0,
+        chY: 0,
+        scaleX: 1,
+        scaleY: 1
+      });
+    }
+
     let notesText = "";
-    const notesXml = await zip.readXml(`ppt/notesSlides/notesSlide${i + 1}.xml`);
+    const resolvedNotes = notesPath || `ppt/notesSlides/notesSlide${i + 1}.xml`;
+    const notesXml = await zip.readXml(resolvedNotes);
     if (notesXml) {
       const noteParts = [];
       for (const t of notesXml.getElementsByTagName("*")) {
@@ -1989,6 +3236,11 @@ async function renderPptx(bytes, stageEl, options = {}) {
         img.style.height = "100%";
         img.style.objectFit = "contain";
         box.appendChild(img);
+      } else if (sh.type === "vector") {
+        const badge = document.createElement("span");
+        badge.className = "docx-vector-badge";
+        badge.textContent = `[Embedded vector graphic: ${sh.mediaName}]`;
+        box.appendChild(badge);
       } else if (sh.type === "table") {
         const tbl = document.createElement("table");
         tbl.className = "docx-table";
@@ -2071,6 +3323,7 @@ async function renderPptx(bytes, stageEl, options = {}) {
         if (currentSlide > 0) {
           currentSlide--;
           renderView();
+          options.onRender?.();
         }
       };
 
@@ -2086,6 +3339,7 @@ async function renderPptx(bytes, stageEl, options = {}) {
         if (currentSlide < slidesData.length - 1) {
           currentSlide++;
           renderView();
+          options.onRender?.();
         }
       };
 
@@ -2100,6 +3354,7 @@ async function renderPptx(bytes, stageEl, options = {}) {
     modeBtn.onclick = () => {
       waterfallMode = !waterfallMode;
       renderView();
+      options.onRender?.();
     };
     nav.appendChild(modeBtn);
     container.appendChild(nav);
@@ -2110,9 +3365,11 @@ async function renderPptx(bytes, stageEl, options = {}) {
     if (ev.key === "ArrowRight" && currentSlide < slidesData.length - 1) {
       currentSlide++;
       renderView();
+      options.onRender?.();
     } else if (ev.key === "ArrowLeft" && currentSlide > 0) {
       currentSlide--;
       renderView();
+      options.onRender?.();
     }
   };
   window.addEventListener("keydown", keyHandler);
@@ -2120,6 +3377,22 @@ async function renderPptx(bytes, stageEl, options = {}) {
   stageEl.innerHTML = "";
   stageEl.appendChild(container);
   renderView();
+
+  function slideMatchesQuery(slide, qLower) {
+    if (slide.notesText.toLowerCase().includes(qLower)) return true;
+    for (const sh of slide.shapes) {
+      if (sh.type === "text") {
+        for (const p of sh.paragraphs) {
+          if (p.runs.map((r) => r.text).join("").toLowerCase().includes(qLower)) return true;
+        }
+      } else if (sh.type === "table") {
+        for (const row of sh.rows) {
+          if (row.some((c) => c.toLowerCase().includes(qLower))) return true;
+        }
+      }
+    }
+    return false;
+  }
 
   return {
     outline: slidesData.map((s, idx) => ({
@@ -2129,11 +3402,24 @@ async function renderPptx(bytes, stageEl, options = {}) {
       onSelect: () => {
         currentSlide = idx;
         renderView();
+        options.onRender?.();
         if (waterfallMode) {
           document.getElementById(`pptx-slide-${s.index}`)?.scrollIntoView({ behavior: "smooth" });
         }
       }
     })),
+    searchRoot: container,
+    beforeSearch: (q) => {
+      const qLower = q.trim().toLowerCase();
+      if (!qLower || waterfallMode) return;
+      if (!slideMatchesQuery(slidesData[currentSlide], qLower)) {
+        const hitIdx = slidesData.findIndex((s) => slideMatchesQuery(s, qLower));
+        if (hitIdx >= 0) {
+          currentSlide = hitIdx;
+          renderView();
+        }
+      }
+    },
     dispose: () => {
       window.removeEventListener("keydown", keyHandler);
       zip.dispose();
@@ -2141,24 +3427,112 @@ async function renderPptx(bytes, stageEl, options = {}) {
   };
 }
 
-/* === parsers/pdf.js === */
+exports.renderPptx = renderPptx;
+});
+
+__define("parsers/pdf.js", function(exports) {
 /**
- * Smart PDF Inspector & Antigravity Native Side-Pane Bridge
- * Extracts document metadata, page count, and readable text excerpts offline,
- * and bridges directly to Antigravity's native PDF tab (`toggle-aux-pane`).
+ * Offline PDF Text Inspector & Antigravity Native Side-Pane Bridge
+ * Inflates FlateDecode streams via Chromium `DecompressionStream` to extract
+ * readable `Tj` / `TJ` text operators alongside a native vector PDF tab button.
  */
+
+const { inflateBytes } = __require("zip.js");
+
+function unescapePdfString(raw) {
+  return raw
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, "\r")
+    .replace(/\\t/g, "\t")
+    .replace(/\\\(/g, "(")
+    .replace(/\\\)/g, ")")
+    .replace(/\\\\/g, "\\")
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)));
+}
+
+function extractPdfStringsFromStream(text, out) {
+  // Match literal `(text) Tj`
+  const tjRegex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj/g;
+  let m;
+  while ((m = tjRegex.exec(text)) !== null && out.length < 180) {
+    const clean = unescapePdfString(m[1]).replace(/[\x00-\x08\x0b-\x1f]/g, "").trim();
+    if (clean.length >= 2) out.push(clean);
+  }
+
+  // Match array `[(a) -20 (b)] TJ`
+  const tjArrRegex = /\[((?:[^[\]]*?))\]\s*TJ/g;
+  while ((m = tjArrRegex.exec(text)) !== null && out.length < 180) {
+    const inner = m[1];
+    const parts = [];
+    const litRegex = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
+    let lm;
+    while ((lm = litRegex.exec(inner)) !== null) {
+      parts.push(unescapePdfString(lm[1]));
+    }
+    const joined = parts.join("").replace(/[\x00-\x08\x0b-\x1f]/g, "").trim();
+    if (joined.length >= 2) out.push(joined);
+  }
+}
+
+function indexOfAscii(haystack, needle, fromIndex) {
+  outer: for (let i = fromIndex; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle.charCodeAt(j)) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
 async function renderPdf(bytes, fileInfo, stageEl, bridge) {
-  const latin = new TextDecoder("iso-8859-1").decode(bytes);
-  const pageMatches = latin.match(/\/Type\s*\/Page\b/g);
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const latin = new TextDecoder("iso-8859-1").decode(u8);
+  const pageMatches = latin.match(/\/Type\s*\/Page\b(?!s)/g);
   const pageCount = pageMatches ? pageMatches.length : 1;
 
-  // Extract literal PDF text strings `(Hello)` where uncompressed
   const snippets = [];
-  const tjRegex = /\(([^()\\]{3,160})\)\s*Tj/g;
-  let m;
-  while ((m = tjRegex.exec(latin)) !== null && snippets.length < 60) {
-    const clean = m[1].replace(/[^\x20-\x7E\u4e00-\u9fa5]/g, "").trim();
-    if (clean.length >= 3) snippets.push(clean);
+  extractPdfStringsFromStream(latin, snippets);
+
+  // Inflate up to 12 FlateDecode streams (capped at 2 MiB) for real-world PDFs
+  if (snippets.length < 12) {
+    let cursor = 0;
+    let inflatedStreams = 0;
+    let totalInflatedBytes = 0;
+    while (inflatedStreams < 12 && totalInflatedBytes < 2 * 1024 * 1024 && snippets.length < 180) {
+      const sPos = indexOfAscii(u8, "stream", cursor);
+      if (sPos < 0) break;
+      let start = sPos + 6;
+      if (u8[start] === 13 && u8[start + 1] === 10) start += 2;
+      else if (u8[start] === 10 || u8[start] === 13) start += 1;
+
+      const ePos = indexOfAscii(u8, "endstream", start);
+      if (ePos < 0) break;
+      cursor = ePos + 9;
+
+      const headerChunk = latin.slice(Math.max(0, sPos - 260), sPos);
+      if (!/\/FlateDecode/.test(headerChunk)) continue;
+
+      let rawSlice = u8.subarray(start, ePos);
+      while (rawSlice.length > 0 && (rawSlice[rawSlice.length - 1] === 10 || rawSlice[rawSlice.length - 1] === 13)) {
+        rawSlice = rawSlice.subarray(0, rawSlice.length - 1);
+      }
+      if (rawSlice.length < 4 || rawSlice.length > 512 * 1024) continue;
+
+      inflatedStreams++;
+      try {
+        let plainBytes;
+        try {
+          plainBytes = await inflateBytes(rawSlice, "deflate");
+        } catch {
+          plainBytes = await inflateBytes(rawSlice, "deflate-raw");
+        }
+        totalInflatedBytes += plainBytes.byteLength;
+        const streamText = new TextDecoder("iso-8859-1").decode(plainBytes);
+        extractPdfStringsFromStream(streamText, snippets);
+      } catch {
+        // Ignore non-text or non-zlib stream
+      }
+    }
   }
 
   const wrap = document.createElement("div");
@@ -2173,7 +3547,7 @@ async function renderPdf(bytes, fileInfo, stageEl, bridge) {
 
   const meta = document.createElement("p");
   meta.style.color = "var(--text-secondary)";
-  meta.textContent = `Pages: ~${pageCount}  •  Size: ${((bytes.byteLength || 0) / 1024).toFixed(1)} KB`;
+  meta.textContent = `Pages: ~${pageCount}  •  Size: ${((u8.byteLength || 0) / 1024).toFixed(1)} KB`;
   card.appendChild(meta);
 
   if (fileInfo?.uri && !bridge?.standalone) {
@@ -2185,7 +3559,7 @@ async function renderPdf(bytes, fileInfo, stageEl, bridge) {
       try {
         await bridge.openNativeFileView(fileInfo.uri);
       } catch {
-        // Fallback no-op if surface has no aux pane
+        // Ignore on global view without side pane
       }
     };
     card.appendChild(nativeBtn);
@@ -2199,7 +3573,7 @@ async function renderPdf(bytes, fileInfo, stageEl, bridge) {
   body.textContent =
     snippets.length > 0
       ? snippets.join(" ")
-      : "Compressed PDF stream loaded. Click the button above to open full vector rendering in Antigravity's native file tab, or select sections to reference in chat.";
+      : "This PDF uses custom font encodings or scanned images. Use the button above to view full vector rendering in Antigravity's native PDF tab.";
   card.appendChild(body);
 
   wrap.appendChild(card);
@@ -2207,27 +3581,1163 @@ async function renderPdf(bytes, fileInfo, stageEl, bridge) {
   stageEl.appendChild(wrap);
 
   return {
-    outline: [{ id: "pdf-top", level: 1, text: `PDF (${pageCount} page(s))` }],
+    outline: [{ id: "pdf-top", level: 1, text: `PDF (~${pageCount} page(s))` }],
+    searchRoot: card,
     dispose: () => {}
   };
 }
 
-/* === main.js === */
+exports.renderPdf = renderPdf;
+});
+
+__define("annotator.js", function(exports) {
+/**
+ * Page Box-Selection & Visual Annotation Workbench (Zero-dependency)
+ *
+ * Lets users draw red boxes directly over native-layout pages, attach
+ * 1-click "删除" or custom revision instructions next to the box, crop
+ * Retina-resolution context-padded PNG snapshots via offscreen <canvas>,
+ * and send structured checklists + snapshots straight to the AI assistant.
+ */
+
+function createPageAnnotator(deckEl, options = {}) {
+  const {
+    bridge = null,
+    fileMeta = {},
+    barHostEl = null,
+    stageEl = null,
+    onCountChange = null,
+    onModeChange = null,
+    onToast = null
+  } = options;
+
+  let cacheId = options.cacheId || "";
+  let disposed = false;
+  let annotateMode = false;
+  let seq = 1;
+  const annotations = [];
+
+  let dragState = null;
+  let activePopover = null;
+  let summaryExpanded = false;
+
+  const summaryBar = document.createElement("section");
+  summaryBar.className = "ann-summary-bar hidden";
+  (barHostEl || deckEl).appendChild(summaryBar);
+
+  function notify(msg) {
+    onToast?.(msg);
+  }
+
+  function closePopover() {
+    if (activePopover) {
+      activePopover.remove();
+      activePopover = null;
+    }
+    if (dragState?.draftEl) {
+      dragState.draftEl.remove();
+    }
+    dragState = null;
+  }
+
+  function setMode(next) {
+    if (disposed) return;
+    annotateMode = Boolean(next);
+    deckEl.classList.toggle("annotate-mode", annotateMode);
+    if (!annotateMode && activePopover && activePopover.dataset.kind === "draft") {
+      closePopover();
+    }
+    onModeChange?.(annotateMode);
+  }
+
+  function toggleMode() {
+    setMode(!annotateMode);
+    return annotateMode;
+  }
+
+  function formatSummaryLabel(ann, idx) {
+    const num = idx + 1;
+    if (ann.action === "delete") return `#${num} 删除`;
+    const short = String(ann.comment || "").replace(/\s+/g, " ").trim();
+    return `#${num} ${short.slice(0, 14)}${short.length > 14 ? "…" : ""}`;
+  }
+
+  function renderOverlays() {
+    if (disposed) return;
+    const oldBoxes = deckEl.querySelectorAll(".ann-box");
+    for (const el of oldBoxes) el.remove();
+
+    annotations.forEach((ann, idx) => {
+      const sheet = deckEl.querySelector(`.native-page-sheet[data-page="${ann.page}"]`);
+      if (!sheet) return;
+      const box = document.createElement("div");
+      box.className = `ann-box${ann.action === "delete" ? " ann-box-delete" : ""}`;
+      box.style.left = `${ann.xPct.toFixed(2)}%`;
+      box.style.top = `${ann.yPct.toFixed(2)}%`;
+      box.style.width = `${ann.wPct.toFixed(2)}%`;
+      box.style.height = `${ann.hPct.toFixed(2)}%`;
+      box.title = ann.comment || "点击编辑或删除批注";
+
+      const badge = document.createElement("span");
+      badge.className = `ann-badge${ann.yPct < 4 ? " ann-badge-inside" : ""}`;
+      badge.textContent = formatSummaryLabel(ann, idx);
+      box.appendChild(badge);
+
+      box.addEventListener("pointerdown", (ev) => {
+        ev.stopPropagation();
+      });
+      box.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        openAnnotationPopover({
+          existing: ann,
+          anchorRect: box.getBoundingClientRect(),
+          sheet
+        });
+      });
+
+      sheet.appendChild(box);
+    });
+
+    onCountChange?.(annotations.length);
+    renderSummaryBar();
+  }
+
+  async function captureAnnotationSnapshot(sheet, ann, indexNum) {
+    if (!sheet || !cacheId || bridge?.standalone) return null;
+    const img = sheet.querySelector("img.native-page-img");
+    if (!img || !img.complete || img.naturalWidth < 10 || img.naturalHeight < 10) {
+      return null;
+    }
+
+    const nw = img.naturalWidth;
+    const nh = img.naturalHeight;
+
+    // 10% context padding around the selected red box
+    const padX = Math.max(6, ann.wPct * 0.25);
+    const padY = Math.max(5, ann.hPct * 0.35);
+    const cropX1 = Math.max(0, ann.xPct - padX);
+    const cropY1 = Math.max(0, ann.yPct - padY);
+    const cropX2 = Math.min(100, ann.xPct + ann.wPct + padX);
+    const cropY2 = Math.min(100, ann.yPct + ann.hPct + padY);
+
+    const sx = Math.floor((cropX1 / 100) * nw);
+    const sy = Math.floor((cropY1 / 100) * nh);
+    const sw = Math.max(20, Math.ceil(((cropX2 - cropX1) / 100) * nw));
+    const sh = Math.max(20, Math.ceil(((cropY2 - cropY1) / 100) * nh));
+
+    const maxW = 1200;
+    const scale = sw > maxW ? maxW / sw : 1;
+    const dw = Math.max(1, Math.round(sw * scale));
+    const dh = Math.max(1, Math.round(sh * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = dw;
+    canvas.height = dh;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, dw, dh);
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, dw, dh);
+
+    const bx = ((ann.xPct - cropX1) / (cropX2 - cropX1)) * dw;
+    const by = ((ann.yPct - cropY1) / (cropY2 - cropY1)) * dh;
+    const bw = (ann.wPct / (cropX2 - cropX1)) * dw;
+    const bh = (ann.hPct / (cropY2 - cropY1)) * dh;
+
+    ctx.fillStyle = "rgba(239, 68, 68, 0.08)";
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.lineWidth = Math.max(2, Math.round(3 * Math.min(1, scale + 0.25)));
+    ctx.strokeStyle = "#ef4444";
+    ctx.strokeRect(bx, by, bw, bh);
+
+    // Draw crisp corner index pill (#1, #2, ...)
+    const tagText = ann.action === "delete" ? `#${indexNum} 删除` : `#${indexNum}`;
+    ctx.font = "bold 13px sans-serif";
+    const textW = ctx.measureText(tagText).width;
+    const pillW = textW + 12;
+    const pillH = 20;
+    const pillX = Math.max(2, Math.min(dw - pillW - 2, bx));
+    const pillY = by >= pillH + 2 ? by - pillH - 2 : by + 2;
+    ctx.fillStyle = "#ef4444";
+    ctx.fillRect(pillX, pillY, pillW, pillH);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(tagText, pillX + 6, pillY + 14);
+
+    const dataUrl = canvas.toDataURL("image/png");
+    const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+
+    try {
+      const res = await bridge.callServerTool("app_save_annotation_snapshot", {
+        cacheId,
+        id: ann.id,
+        base64
+      });
+      const sc = res?.structuredContent;
+      if (sc?.uri) {
+        return { uri: sc.uri, path: sc.path || "" };
+      }
+    } catch {
+      // Non-fatal if snapshot storage fails
+    }
+    return null;
+  }
+
+  function buildMarkdownChecklist() {
+    const fileRef = fileMeta?.path || fileMeta?.name || "当前文档";
+    const lines = [
+      `请根据以下文档批注修改 \`${fileRef}\`${annotations.some((a) => a.snapshotPath) ? "（已附带红框局部截图，请用 read_file 查看截图精准定位后逐条修改）" : ""}：`,
+      ""
+    ];
+
+    annotations.forEach((ann, idx) => {
+      const x1 = Math.round(ann.xPct);
+      const y1 = Math.round(ann.yPct);
+      const x2 = Math.round(ann.xPct + ann.wPct);
+      const y2 = Math.round(ann.yPct + ann.hPct);
+      const orient = ann.isLandscape ? "（横版）" : "";
+      const tag = ann.action === "delete" ? "**【删除】** " : "";
+      lines.push(
+        `${idx + 1}. **第 ${ann.page} 页${orient}**（区域 ${x1}%, ${y1}% — ${x2}%, ${y2}%）：${tag}${ann.comment}`
+      );
+      if (ann.snapshotPath) {
+        lines.push(`   - 红框局部截图：\`${ann.snapshotPath}\``);
+      }
+    });
+
+    return lines.join("\n");
+  }
+
+  function renderSummaryBar() {
+    if (annotations.length === 0) {
+      summaryBar.classList.add("hidden");
+      summaryBar.innerHTML = "";
+      return;
+    }
+
+    summaryBar.classList.remove("hidden");
+    summaryBar.innerHTML = "";
+
+    if (summaryExpanded) {
+      const list = document.createElement("div");
+      list.className = "ann-summary-list";
+      annotations.forEach((ann, idx) => {
+        const row = document.createElement("div");
+        row.className = "ann-summary-item";
+
+        const goBtn = document.createElement("button");
+        goBtn.className = "ann-summary-go";
+        goBtn.textContent = `#${idx + 1} · P${ann.page} · ${ann.action === "delete" ? "【删除】" : ""}${ann.comment}`;
+        goBtn.onclick = () => {
+          const sheet = deckEl.querySelector(`.native-page-sheet[data-page="${ann.page}"]`);
+          sheet?.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn";
+        delBtn.textContent = "移除";
+        delBtn.onclick = () => {
+          annotations.splice(idx, 1);
+          renderOverlays();
+        };
+
+        row.appendChild(goBtn);
+        row.appendChild(delBtn);
+        list.appendChild(row);
+      });
+      summaryBar.appendChild(list);
+    }
+
+    const row = document.createElement("div");
+    row.className = "ann-summary-controls";
+
+    const pagesSet = Array.from(new Set(annotations.map((a) => `P${a.page}`))).join(", ");
+    const infoBtn = document.createElement("button");
+    infoBtn.className = "ann-summary-toggle";
+    infoBtn.textContent = `${summaryExpanded ? "▾" : "▸"} 已标注 ${annotations.length} 处 (${pagesSet})`;
+    infoBtn.onclick = () => {
+      summaryExpanded = !summaryExpanded;
+      renderSummaryBar();
+    };
+    row.appendChild(infoBtn);
+
+    const actions = document.createElement("div");
+    actions.className = "selection-actions";
+
+    const clearBtn = document.createElement("button");
+    clearBtn.className = "btn";
+    clearBtn.textContent = "清空";
+    clearBtn.onclick = () => {
+      clearAll();
+      notify("已清空全部批注");
+    };
+    actions.appendChild(clearBtn);
+
+    const canAttach = Boolean(bridge?.hostCapabilities?.updateModelContext || bridge?.standalone);
+    const canMsg = Boolean(bridge?.hostCapabilities?.message || bridge?.standalone);
+
+    async function ensureSnapshotsReady() {
+      const jobs = annotations.map((a) => a._snapPromise).filter(Boolean);
+      if (jobs.length > 0) {
+        await Promise.allSettled(jobs);
+      }
+    }
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = canAttach || canMsg ? "btn" : "btn btn-primary";
+    copyBtn.textContent = "📋 复制清单";
+    copyBtn.onclick = async () => {
+      await ensureSnapshotsReady();
+      const md = buildMarkdownChecklist();
+      try {
+        await navigator.clipboard.writeText(md);
+        notify("已复制批注修改清单到剪贴板");
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = md;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        notify("已复制批注修改清单");
+      }
+    };
+    actions.appendChild(copyBtn);
+
+    if (canAttach) {
+      const attachBtn = document.createElement("button");
+      attachBtn.className = "btn";
+      attachBtn.textContent = "📎 附带到下条消息";
+      attachBtn.onclick = async () => {
+        await ensureSnapshotsReady();
+        const md = buildMarkdownChecklist();
+        const extraBlocks = annotations
+          .filter((a) => a.snapshotUri)
+          .map((a, i) => ({
+            type: "resource_link",
+            uri: a.snapshotUri,
+            name: `annotation-p${a.page}-${i + 1}.png`,
+            mimeType: "image/png"
+          }));
+        try {
+          await bridge.updateModelContext(
+            md,
+            { file: fileMeta?.path, annotationCount: annotations.length },
+            extraBlocks
+          );
+          for (const a of annotations) a.sent = true;
+          notify("已将批注清单与红框截图附带到下一条消息");
+        } catch (err) {
+          notify(err?.message || "当前页面不支持附带上下文");
+        }
+      };
+      actions.appendChild(attachBtn);
+    }
+
+    if (canMsg) {
+      const sendBtn = document.createElement("button");
+      sendBtn.className = "btn btn-primary";
+      sendBtn.textContent = "🚀 发给 AI 修改";
+      sendBtn.onclick = async () => {
+        await ensureSnapshotsReady();
+        const md = buildMarkdownChecklist();
+        try {
+          await bridge.sendMessage(md);
+          for (const a of annotations) a.sent = true;
+          notify("已发送批注清单给 AI");
+        } catch (err) {
+          notify(err?.message || "当前页面不支持直接发消息");
+        }
+      };
+      actions.appendChild(sendBtn);
+    }
+
+    row.appendChild(actions);
+    summaryBar.appendChild(row);
+  }
+
+  function positionPopover(pop, anchorRect) {
+    const pad = 10;
+    const popW = 286;
+    const popH = 190;
+    let left = anchorRect.right + 10;
+    let top = anchorRect.top;
+
+    if (left + popW > window.innerWidth - pad) {
+      left = anchorRect.left - popW - 10;
+    }
+    if (left < pad) {
+      left = Math.max(pad, Math.min(window.innerWidth - popW - pad, anchorRect.left));
+      top = anchorRect.bottom + 8;
+    }
+    if (top + popH > window.innerHeight - pad) {
+      top = Math.max(pad, window.innerHeight - popH - pad);
+    }
+    pop.style.left = `${Math.round(left)}px`;
+    pop.style.top = `${Math.round(top)}px`;
+  }
+
+  function openAnnotationPopover({ draft = null, existing = null, anchorRect, sheet }) {
+    closePopover();
+
+    const target = existing || draft;
+    const pop = document.createElement("div");
+    pop.className = "ann-popover";
+    pop.dataset.kind = existing ? "edit" : "draft";
+
+    const hdr = document.createElement("div");
+    hdr.className = "ann-popover-hdr";
+    const title = document.createElement("span");
+    title.textContent = existing ? `第 ${target.page} 页 · 编辑批注` : `第 ${target.page} 页 · 添加批注`;
+    const closeBtn = document.createElement("button");
+    closeBtn.className = "btn ann-close-btn";
+    closeBtn.textContent = "×";
+    closeBtn.onclick = () => closePopover();
+    hdr.appendChild(title);
+    hdr.appendChild(closeBtn);
+    pop.appendChild(hdr);
+
+    const chips = document.createElement("div");
+    chips.className = "ann-chips";
+
+    async function commitAnnotation(action, commentText) {
+      const cleanComment = String(commentText || "").trim() || (action === "delete" ? "删除此处内容" : "");
+      if (!cleanComment) {
+        notify("请填写修改建议或直接点「删除」");
+        return;
+      }
+
+      if (existing) {
+        const actionChanged = existing.action !== action;
+        existing.action = action;
+        existing.comment = cleanComment;
+        existing.sent = false;
+        const editIdx = annotations.indexOf(existing) + 1;
+        closePopover();
+        renderOverlays();
+        if (actionChanged && sheet && editIdx >= 1) {
+          existing._snapPromise = captureAnnotationSnapshot(sheet, existing, editIdx).then(
+            (snap) => {
+              if (snap && !disposed) {
+                existing.snapshotUri = snap.uri;
+                existing.snapshotPath = snap.path;
+              }
+            }
+          );
+          await existing._snapPromise;
+        }
+        return;
+      }
+
+      const id = `ann-${seq++}`;
+      const sheetRect = sheet?.getBoundingClientRect();
+      const newAnn = {
+        id,
+        page: draft.page,
+        isLandscape: Boolean(sheetRect && sheetRect.width > sheetRect.height),
+        xPct: draft.xPct,
+        yPct: draft.yPct,
+        wPct: draft.wPct,
+        hPct: draft.hPct,
+        action,
+        comment: cleanComment,
+        snapshotUri: "",
+        snapshotPath: "",
+        _snapPromise: null,
+        sent: false
+      };
+      annotations.push(newAnn);
+      const idxNum = annotations.length;
+      closePopover();
+      renderOverlays();
+
+      newAnn._snapPromise = captureAnnotationSnapshot(sheet, newAnn, idxNum).then((snap) => {
+        if (snap && !disposed) {
+          newAnn.snapshotUri = snap.uri;
+          newAnn.snapshotPath = snap.path;
+        }
+      });
+      await newAnn._snapPromise;
+    }
+
+    // 1-click immediate Delete shortcut
+    const delChip = document.createElement("button");
+    delChip.className = "ann-chip ann-chip-danger";
+    delChip.textContent = "🗑️ 删除";
+    delChip.title = "一键标注为删除此处内容并立即保存";
+    delChip.onclick = () => commitAnnotation("delete", "删除此处内容");
+    chips.appendChild(delChip);
+
+    const presets = [
+      { label: "✏️ 精简重写", prefix: "精简重写此处内容：" },
+      { label: "📐 调排版", prefix: "调整此处排版格式：" },
+      { label: "📊 核对数据", prefix: "核对并修正此处数据/图表：" }
+    ];
+    const textarea = document.createElement("textarea");
+    textarea.className = "ann-input";
+    textarea.rows = 3;
+    textarea.placeholder = "写出具体修改建议（Enter 保存，Shift+Enter 换行）…";
+    if (existing) {
+      textarea.value = existing.comment || "";
+    }
+
+    for (const p of presets) {
+      const chip = document.createElement("button");
+      chip.className = "ann-chip";
+      chip.textContent = p.label;
+      chip.onclick = () => {
+        const cur = textarea.value.trim();
+        textarea.value = cur ? `${p.prefix}${cur}` : p.prefix;
+        textarea.focus();
+        textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+      };
+      chips.appendChild(chip);
+    }
+
+    pop.appendChild(chips);
+    pop.appendChild(textarea);
+
+    const footer = document.createElement("div");
+    footer.className = "ann-popover-footer";
+
+    if (existing) {
+      const removeBtn = document.createElement("button");
+      removeBtn.className = "btn ann-chip-danger";
+      removeBtn.textContent = "移除批注";
+      removeBtn.onclick = () => {
+        const idx = annotations.indexOf(existing);
+        if (idx >= 0) annotations.splice(idx, 1);
+        closePopover();
+        renderOverlays();
+      };
+      footer.appendChild(removeBtn);
+    }
+
+    const spacer = document.createElement("div");
+    spacer.style.flex = "1";
+    footer.appendChild(spacer);
+
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "btn";
+    cancelBtn.textContent = "取消";
+    cancelBtn.onclick = () => closePopover();
+    footer.appendChild(cancelBtn);
+
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "btn btn-primary";
+    saveBtn.textContent = "保存";
+    saveBtn.onclick = () => commitAnnotation("edit", textarea.value);
+    footer.appendChild(saveBtn);
+
+    pop.appendChild(footer);
+    document.body.appendChild(pop);
+    activePopover = pop;
+    positionPopover(pop, anchorRect);
+
+    textarea.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && !ev.shiftKey) {
+        ev.preventDefault();
+        commitAnnotation("edit", textarea.value);
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        closePopover();
+      }
+    });
+
+    requestAnimationFrame(() => textarea.focus());
+  }
+
+  function onPointerDown(ev) {
+    if (disposed || ev.button !== 0) return;
+    if (!annotateMode && !ev.altKey) return;
+    if (ev.target.closest?.(".ann-box, .ann-popover, .native-nav-bar, .ann-summary-bar")) {
+      return;
+    }
+    const sheet = ev.target.closest?.(".native-page-sheet");
+    if (!sheet) return;
+
+    ev.preventDefault();
+    closePopover();
+
+    const rect = sheet.getBoundingClientRect();
+    if (rect.width < 20 || rect.height < 20) return;
+
+    const startX = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+    const startY = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+
+    const draftEl = document.createElement("div");
+    draftEl.className = "ann-draft-box";
+    draftEl.style.left = `${startX}%`;
+    draftEl.style.top = `${startY}%`;
+    draftEl.style.width = "0%";
+    draftEl.style.height = "0%";
+    sheet.appendChild(draftEl);
+
+    dragState = {
+      sheet,
+      rect,
+      page: Number(sheet.dataset.page || 1),
+      startX,
+      startY,
+      curX: startX,
+      curY: startY,
+      draftEl
+    };
+  }
+
+  function onPointerMove(ev) {
+    if (!dragState || disposed) return;
+    const { rect, startX, startY, draftEl } = dragState;
+    const curX = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+    const curY = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+    dragState.curX = curX;
+    dragState.curY = curY;
+
+    const x = Math.min(startX, curX);
+    const y = Math.min(startY, curY);
+    const w = Math.abs(curX - startX);
+    const h = Math.abs(curY - startY);
+    draftEl.style.left = `${x.toFixed(2)}%`;
+    draftEl.style.top = `${y.toFixed(2)}%`;
+    draftEl.style.width = `${w.toFixed(2)}%`;
+    draftEl.style.height = `${h.toFixed(2)}%`;
+  }
+
+  function onPointerUp() {
+    if (!dragState || disposed) return;
+    const { sheet, page, startX, startY, curX, curY, draftEl } = dragState;
+    const xPct = Math.min(startX, curX);
+    const yPct = Math.min(startY, curY);
+    const wPct = Math.abs(curX - startX);
+    const hPct = Math.abs(curY - startY);
+
+    if (wPct < 1.5 || hPct < 1.5) {
+      draftEl.remove();
+      dragState = null;
+      return;
+    }
+
+    const anchorRect = draftEl.getBoundingClientRect();
+    dragState = { draftEl };
+    openAnnotationPopover({
+      draft: { page, xPct, yPct, wPct, hPct },
+      anchorRect,
+      sheet
+    });
+  }
+
+  function onKeyDown(ev) {
+    if (disposed || ev.key !== "Escape") return;
+    if (activePopover) {
+      closePopover();
+    } else if (annotateMode) {
+      setMode(false);
+    }
+  }
+
+  function onOutsidePointerDown(ev) {
+    if (disposed || !activePopover) return;
+    if (ev.target.closest?.(".ann-popover, .ann-box")) return;
+    closePopover();
+  }
+
+  function onStageScroll() {
+    if (disposed || !activePopover) return;
+    closePopover();
+  }
+
+  deckEl.addEventListener("pointerdown", onPointerDown);
+  window.addEventListener("pointerdown", onOutsidePointerDown);
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", onPointerUp);
+  window.addEventListener("keydown", onKeyDown);
+  stageEl?.addEventListener("scroll", onStageScroll, { passive: true });
+
+  function clearAll() {
+    closePopover();
+    annotations.length = 0;
+    renderOverlays();
+  }
+
+  return {
+    setMode,
+    toggleMode,
+    isModeOn: () => annotateMode,
+    getCount: () => annotations.length,
+    hasUnsent: () => annotations.some((a) => !a.sent),
+    hasSent: () => annotations.some((a) => a.sent),
+    clearAll,
+    updateCacheId: (nextId) => {
+      if (nextId) cacheId = nextId;
+    },
+    dispose: () => {
+      disposed = true;
+      closePopover();
+      deckEl.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("pointerdown", onOutsidePointerDown);
+      window.removeEventListener("pointermove", onPointerMove);
+      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("keydown", onKeyDown);
+      stageEl?.removeEventListener("scroll", onStageScroll);
+      summaryBar.remove();
+    }
+  };
+}
+
+exports.createPageAnnotator = createPageAnnotator;
+});
+
+__define("parsers/native.js", function(exports) {
+/**
+ * Print-Accurate Native Layout Paginated Viewer
+ * Supports two-phase progressive page loading (Pages 1-4 fast path -> full PDF),
+ * dynamic Portrait/Landscape aspect ratio updates, and embedded box-selection annotation.
+ */
+
+const { base64ToUint8Array } = __require("zip.js");
+const { createPageAnnotator } = __require("annotator.js");
+
+const ENGINE_LABELS = {
+  "ms-office": "Microsoft Office",
+  libreoffice: "LibreOffice",
+  "native-pdf": "Native PDF"
+};
+
+function renderNativePagesView(meta, fileMeta, stageEl, bridge, options = {}) {
+  let disposed = false;
+  let stageState = meta.stage || "ready";
+  let fullPdfUri = meta.pdfUri || "";
+  const blobUrls = [];
+  const loadedPages = new Set();
+  const inFlightPages = new Set();
+  const pendingQueue = [];
+  let activeWorkers = 0;
+  let currentPage = 1;
+  let pollTimer = null;
+
+  let pageEntries =
+    Array.isArray(meta.pages) && meta.pages.length > 0
+      ? meta.pages
+      : Array.from({ length: meta.pageCount || 1 }, (_, i) => ({
+          page: i + 1,
+          width: 794,
+          height: 1123
+        }));
+
+  const deck = document.createElement("div");
+  deck.className = "native-deck";
+
+  const sheetByPage = new Map();
+  const outlineItems = [];
+
+  function mountPageImage(pageNum, b64) {
+    if (disposed || !b64) return;
+    const sheet = sheetByPage.get(pageNum);
+    if (!sheet || loadedPages.has(pageNum)) return;
+
+    const bytes = base64ToUint8Array(b64);
+    const url = URL.createObjectURL(new Blob([bytes], { type: "image/png" }));
+    blobUrls.push(url);
+
+    const img = document.createElement("img");
+    img.className = "native-page-img";
+    img.draggable = false;
+    img.alt = `${fileMeta?.name || "Document"} — Page ${pageNum}`;
+    img.src = url;
+
+    const skel = sheet.querySelector(".native-page-skeleton");
+    if (skel) skel.remove();
+    sheet.insertBefore(img, sheet.firstChild);
+    loadedPages.add(pageNum);
+  }
+
+  function createSheetForPage(pg, totalPages) {
+    const isLandscape = pg.width > pg.height;
+    const sheet = document.createElement("section");
+    sheet.className = `native-page-sheet ${
+      isLandscape ? "native-page-landscape" : "native-page-portrait"
+    }`;
+    sheet.id = `native-page-${pg.page}`;
+    sheet.dataset.page = String(pg.page);
+    sheet.style.aspectRatio = `${pg.width} / ${pg.height}`;
+
+    const skel = document.createElement("div");
+    skel.className = "native-page-skeleton";
+    skel.textContent = `Rendering page ${pg.page}…`;
+    sheet.appendChild(skel);
+
+    const badge = document.createElement("span");
+    badge.className = "native-page-num";
+    badge.textContent = isLandscape
+      ? `Page ${pg.page} / ${totalPages} • Landscape`
+      : `Page ${pg.page} / ${totalPages}`;
+    sheet.appendChild(badge);
+
+    sheetByPage.set(pg.page, sheet);
+    outlineItems[pg.page - 1] = {
+      id: `native-page-${pg.page}`,
+      level: 1,
+      text: isLandscape ? `Page ${pg.page} (Landscape)` : `Page ${pg.page}`,
+      onSelect: () => scrollToPage(pg.page)
+    };
+    return sheet;
+  }
+
+  for (const pg of pageEntries) {
+    deck.appendChild(createSheetForPage(pg, pageEntries.length));
+  }
+
+  if (meta.initialPages && typeof meta.initialPages === "object") {
+    for (const [pStr, b64] of Object.entries(meta.initialPages)) {
+      mountPageImage(Number(pStr), b64);
+    }
+  }
+
+  // Floating navigation & status bar
+  const nav = document.createElement("div");
+  nav.className = "native-nav-bar";
+
+  const enginePill = document.createElement("span");
+  enginePill.className = "engine-badge";
+  enginePill.textContent = ENGINE_LABELS[meta.engine] || meta.engine || "Native";
+  nav.appendChild(enginePill);
+
+  const partialPill = document.createElement("span");
+  partialPill.className = `native-partial-pill${stageState === "partial" ? "" : " hidden"}`;
+  partialPill.textContent = `前 ${meta.readyPages || 4} 页已就绪，其余页后台生成中…`;
+  nav.appendChild(partialPill);
+
+  const prevBtn = document.createElement("button");
+  prevBtn.className = "btn";
+  prevBtn.textContent = "↑";
+  prevBtn.title = "Previous page";
+  prevBtn.onclick = () => scrollToPage(Math.max(1, currentPage - 1));
+  nav.appendChild(prevBtn);
+
+  const pageInput = document.createElement("input");
+  pageInput.type = "number";
+  pageInput.min = "1";
+  pageInput.max = String(pageEntries.length);
+  pageInput.value = "1";
+  pageInput.className = "native-page-input";
+  pageInput.title = "Jump to page";
+  pageInput.addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter") {
+      const target = Math.max(1, Math.min(pageEntries.length, Number(pageInput.value) || 1));
+      scrollToPage(target);
+    }
+  });
+  nav.appendChild(pageInput);
+
+  const totalSpan = document.createElement("span");
+  totalSpan.style.fontSize = "12px";
+  totalSpan.style.color = "var(--text-secondary)";
+  totalSpan.textContent = `/ ${pageEntries.length}`;
+  nav.appendChild(totalSpan);
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "btn";
+  nextBtn.textContent = "↓";
+  nextBtn.title = "Next page";
+  nextBtn.onclick = () => scrollToPage(Math.min(pageEntries.length, currentPage + 1));
+  nav.appendChild(nextBtn);
+
+  const pdfBtn = document.createElement("button");
+  pdfBtn.className = "btn btn-primary";
+  pdfBtn.textContent = "Vector PDF ↗";
+  pdfBtn.title = "Open full vector PDF in native Antigravity tab";
+  if (!fullPdfUri || bridge?.standalone) {
+    pdfBtn.classList.add("hidden");
+  }
+  pdfBtn.onclick = async () => {
+    if (!fullPdfUri) return;
+    try {
+      await bridge.openNativeFileView(fullPdfUri);
+    } catch {
+      // Ignore if surface has no aux pane
+    }
+  };
+  nav.appendChild(pdfBtn);
+
+  deck.appendChild(nav);
+  stageEl.innerHTML = "";
+  stageEl.appendChild(deck);
+
+  const annotator = createPageAnnotator(deck, {
+    cacheId: meta.cacheId,
+    fileMeta,
+    bridge,
+    stageEl,
+    barHostEl: options.barHostEl || stageEl.parentElement,
+    onCountChange: options.onAnnotationCountChange,
+    onModeChange: options.onAnnotateModeChange,
+    onToast: options.onToast
+  });
+
+  function applyPhase2Completion(sc) {
+    if (disposed || !sc) return;
+    if (sc.stage === "ready" && stageState !== "ready") {
+      stageState = "ready";
+      partialPill.classList.add("hidden");
+      if (sc.pdfUri) {
+        fullPdfUri = sc.pdfUri;
+        if (!bridge?.standalone) pdfBtn.classList.remove("hidden");
+      }
+      if (Array.isArray(sc.pages) && sc.pages.length > 0) {
+        pageEntries = sc.pages;
+        totalSpan.textContent = `/ ${pageEntries.length}`;
+        pageInput.max = String(pageEntries.length);
+
+        // Trim extra trailing sheets if ComputeStatistics over-estimated slightly
+        for (const [pNum, oldSheet] of sheetByPage.entries()) {
+          if (pNum > pageEntries.length) {
+            observer.unobserve(oldSheet);
+            oldSheet.remove();
+            sheetByPage.delete(pNum);
+          }
+        }
+        outlineItems.length = pageEntries.length;
+
+        for (const pg of pageEntries) {
+          let sheet = sheetByPage.get(pg.page);
+          if (!sheet) {
+            sheet = createSheetForPage(pg, pageEntries.length);
+            deck.insertBefore(sheet, nav);
+            observer.observe(sheet);
+          } else {
+            const isLandscape = pg.width > pg.height;
+            sheet.classList.toggle("native-page-landscape", isLandscape);
+            sheet.classList.toggle("native-page-portrait", !isLandscape);
+            sheet.style.aspectRatio = `${pg.width} / ${pg.height}`;
+            const badge = sheet.querySelector(".native-page-num");
+            if (badge) {
+              badge.textContent = isLandscape
+                ? `Page ${pg.page} / ${pageEntries.length} • Landscape`
+                : `Page ${pg.page} / ${pageEntries.length}`;
+            }
+            outlineItems[pg.page - 1] = {
+              id: `native-page-${pg.page}`,
+              level: 1,
+              text: isLandscape ? `Page ${pg.page} (Landscape)` : `Page ${pg.page}`,
+              onSelect: () => scrollToPage(pg.page)
+            };
+          }
+        }
+        options.onOutlineUpdated?.(outlineItems);
+      }
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+  }
+
+  if (stageState === "partial" && !bridge?.standalone) {
+    pollTimer = setInterval(async () => {
+      if (disposed || stageState === "ready") {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        return;
+      }
+      try {
+        const res = await bridge.callServerTool("app_render_native_pages", {
+          cacheId: meta.cacheId,
+          pages: []
+        });
+        applyPhase2Completion(res?.structuredContent);
+      } catch {
+        // Ignore transient poll error
+      }
+    }, 750);
+  }
+
+  async function pumpQueue() {
+    while (!disposed && activeWorkers < 2 && pendingQueue.length > 0) {
+      const batch = pendingQueue.splice(0, 2);
+      if (batch.length === 0) break;
+      activeWorkers++;
+      try {
+        const res = await bridge.callServerTool("app_render_native_pages", {
+          cacheId: meta.cacheId,
+          pages: batch,
+          scale: options.scale || 1.75
+        });
+        const sc = res?.structuredContent;
+        if (res?.isError || !sc) {
+          throw new Error(res?.content?.[0]?.text || "Page render error");
+        }
+        applyPhase2Completion(sc);
+        if (!disposed && sc?.rendered) {
+          for (const item of sc.rendered) {
+            mountPageImage(item.page, item.base64);
+          }
+        }
+      } catch {
+        if (!disposed) {
+          for (const p of batch) {
+            const skel = sheetByPage.get(p)?.querySelector(".native-page-skeleton");
+            if (skel) {
+              skel.innerHTML = "";
+              const retryBtn = document.createElement("button");
+              retryBtn.className = "btn native-retry-btn";
+              retryBtn.textContent = `第 ${p} 页渲染失败，点击重试`;
+              retryBtn.onclick = () => {
+                skel.textContent = `Rendering page ${p}…`;
+                enqueuePage(p, true);
+              };
+              skel.appendChild(retryBtn);
+            }
+          }
+        }
+      } finally {
+        for (const p of batch) inFlightPages.delete(p);
+        activeWorkers--;
+      }
+    }
+  }
+
+  function enqueuePage(pNum, highPriority = false) {
+    if (disposed || loadedPages.has(pNum)) return;
+    if (inFlightPages.has(pNum)) {
+      if (highPriority) {
+        const idx = pendingQueue.indexOf(pNum);
+        if (idx > 0) {
+          pendingQueue.splice(idx, 1);
+          pendingQueue.unshift(pNum);
+        }
+      }
+      return;
+    }
+    inFlightPages.add(pNum);
+    if (highPriority) pendingQueue.unshift(pNum);
+    else pendingQueue.push(pNum);
+    pumpQueue();
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (disposed) return;
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const pNum = Number(entry.target.dataset.page);
+        if (pNum >= 1) enqueuePage(pNum);
+      }
+    },
+    {
+      root: stageEl,
+      rootMargin: "900px 0px"
+    }
+  );
+
+  for (const sheet of sheetByPage.values()) {
+    observer.observe(sheet);
+  }
+
+  function scrollToPage(pageNum, behavior = "smooth") {
+    const target = Math.max(1, Math.min(pageEntries.length, pageNum));
+    enqueuePage(target, true);
+    if (target + 1 <= pageEntries.length) enqueuePage(target + 1, true);
+    const el = sheetByPage.get(target);
+    if (el) {
+      el.scrollIntoView({ behavior, block: "start" });
+      currentPage = target;
+      if (document.activeElement !== pageInput) {
+        pageInput.value = String(target);
+      }
+    }
+  }
+
+  let scrollRaf = 0;
+  function updateCurrentPageOnScroll() {
+    if (disposed || scrollRaf) return;
+    scrollRaf = requestAnimationFrame(() => {
+      scrollRaf = 0;
+      if (disposed) return;
+      const stageRect = stageEl.getBoundingClientRect();
+      const targetY = stageRect.top + stageEl.clientHeight * 0.3;
+      let bestPage = currentPage;
+      let bestDist = Infinity;
+      for (const [pNum, sheet] of sheetByPage.entries()) {
+        const rect = sheet.getBoundingClientRect();
+        const mid = (rect.top + rect.bottom) / 2;
+        const dist = Math.abs(mid - targetY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestPage = pNum;
+        }
+      }
+      currentPage = bestPage;
+      if (document.activeElement !== pageInput) {
+        pageInput.value = String(bestPage);
+      }
+    });
+  }
+  stageEl.addEventListener("scroll", updateCurrentPageOnScroll, { passive: true });
+
+  if (options.initialPage && options.initialPage > 1) {
+    requestAnimationFrame(() => scrollToPage(options.initialPage, "auto"));
+  }
+
+  return {
+    outline: outlineItems,
+    getCurrentPage: () => currentPage,
+    scrollToPage,
+    toggleAnnotateMode: () => annotator.toggleMode(),
+    getAnnotator: () => annotator,
+    dispose: () => {
+      disposed = true;
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      observer.disconnect();
+      stageEl.removeEventListener("scroll", updateCurrentPageOnScroll);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      pendingQueue.length = 0;
+      annotator.dispose();
+      for (const u of blobUrls) URL.revokeObjectURL(u);
+      blobUrls.length = 0;
+    }
+  };
+}
+
+exports.renderNativePagesView = renderNativePagesView;
+});
+
+__define("main.js", function(exports) {
 /**
  * Main Application Controller for Antigravity Office & Document Preview
  */
 
+const { McpAppBridge } = __require("bridge.js");
+const { base64ToUint8Array } = __require("zip.js");
+const { renderDocx } = __require("parsers/docx.js");
+const { renderSpreadsheet } = __require("parsers/xlsx.js");
+const { renderPptx } = __require("parsers/pptx.js");
+const { renderPdf } = __require("parsers/pdf.js");
+const { renderNativePagesView } = __require("parsers/native.js");
 
+const bridge = new McpAppBridge({ name: "office-preview", version: "1.1.0" });
 
+const ENGINE_BADGE_MAP = {
+  "ms-office": "MS Office",
+  libreoffice: "LibreOffice",
+  "native-pdf": "PDF Engine"
+};
 
-
-
-const bridge = new McpAppBridge({ name: "office-preview", version: "1.0.0" });
+let renderSeq = 0;
 
 const state = {
   currentFile: null,
   loadedResourceUri: "",
   loadingResourceUri: "",
+  failedResourceUri: "",
+  handledLocalLaunchUri: "",
+  pendingFileObj: null,
+  pendingFileTimer: null,
+  lastFileObj: null,
   isFileViewerMode: false,
   workspaceDir: "",
   workspaceFiles: [],
@@ -2237,17 +4747,35 @@ const state = {
   drawerOpen: false,
   paperMode: true,
   zoom: 100,
+  viewMode: "auto",
+  linkClickAction: "preview",
+  activeMode: "web",
+  activeEngine: "",
+  cachedWebBytes: null,
+  cachedWebBytesKey: "",
+  lastFocus: {},
   selectedContext: null,
   activeViewer: null,
   watchTimer: null
 };
 
 const els = {
+  appShell: document.querySelector(".app-shell"),
+  toolbar: document.querySelector(".toolbar"),
   btnSidebar: document.getElementById("btn-sidebar"),
   fileBadge: document.getElementById("file-badge"),
   extPill: document.getElementById("ext-pill"),
   fileTitle: document.getElementById("file-title"),
+  modeSwitch: document.getElementById("mode-switch"),
+  btnModeNative: document.getElementById("btn-mode-native"),
+  btnModeWeb: document.getElementById("btn-mode-web"),
+  engineBadge: document.getElementById("engine-badge"),
+  btnAnnotate: document.getElementById("btn-annotate"),
+  annotateBadge: document.getElementById("annotate-badge"),
+  btnOpenLocal: document.getElementById("btn-open-local"),
+  searchBox: document.getElementById("search-box"),
   searchInput: document.getElementById("search-input"),
+  searchCount: document.getElementById("search-count"),
   btnPaper: document.getElementById("btn-paper"),
   btnZoomOut: document.getElementById("btn-zoom-out"),
   btnZoomReset: document.getElementById("btn-zoom-reset"),
@@ -2273,30 +4801,48 @@ function showToast(msg) {
   toastTimer = setTimeout(() => els.toast.classList.remove("visible"), 2600);
 }
 
-function applyVisualPrefs() {
+function showStageMessage(text, isError = false) {
+  const div = document.createElement("div");
+  div.className = isError ? "error-msg" : "status-msg";
+  div.textContent = text;
+  els.stage.innerHTML = "";
+  els.stage.appendChild(div);
+}
+
+let zoomSaveTimer = null;
+function applyVisualPrefs(persistZoom = false) {
   document.documentElement.setAttribute("data-paper", state.paperMode ? "true" : "false");
+  document.documentElement.style.setProperty("--doc-zoom", String(state.zoom / 100));
   els.btnPaper.classList.toggle("active", state.paperMode);
   els.btnZoomReset.textContent = `${state.zoom}%`;
-  const page = els.stage.querySelector(".docx-page, .pptx-slide-card");
-  if (page) {
-    page.style.zoom = `${state.zoom}%`;
+
+  if (persistZoom && !bridge.standalone) {
+    clearTimeout(zoomSaveTimer);
+    zoomSaveTimer = setTimeout(() => {
+      bridge.callServerTool("app_update_preferences", { zoom: state.zoom }).catch(() => {});
+    }, 300);
   }
 }
 
 function setSelectionPayload(payload) {
   state.selectedContext = payload;
-  const canAttach = Boolean(
-    payload && (bridge.hostCapabilities?.updateModelContext || bridge.hostCapabilities?.message || bridge.standalone)
-  );
-  els.selectionBar.classList.toggle("hidden", !canAttach);
+  const canAttach = Boolean(bridge.hostCapabilities?.updateModelContext || bridge.standalone);
+  const canMessage = Boolean(bridge.hostCapabilities?.message || bridge.standalone);
+  els.btnAttachContext.style.display = canAttach ? "" : "none";
+  els.btnAskAi.style.display = canMessage ? "" : "none";
+
+  const showBar = Boolean(payload && (canAttach || canMessage));
+  els.selectionBar.classList.toggle("hidden", !showBar);
   if (payload) {
     els.selectionLabel.textContent = `Selected: ${payload.label}`;
   }
 }
 
-// Listen for text selection in Word / PPT / PDF views
 document.addEventListener("selectionchange", () => {
   if (state.currentFile?.format === "xlsx" || state.currentFile?.format === "csv") return;
+  const activeEl = document.activeElement;
+  if (activeEl && els.selectionBar.contains(activeEl)) return;
+
   const sel = window.getSelection();
   const txt = (sel?.toString() || "").trim();
   if (txt.length >= 4 && state.currentFile) {
@@ -2304,8 +4850,83 @@ document.addEventListener("selectionchange", () => {
       label: `${txt.slice(0, 38)}${txt.length > 38 ? "…" : ""}`,
       markdown: `> Excerpt from \`${state.currentFile.name}\`:\n>\n> ${txt.replace(/\n/g, "\n> ")}`
     });
+  } else if (state.selectedContext) {
+    setSelectionPayload(null);
   }
 });
+
+function clearDomHighlights(root) {
+  if (!root) return;
+  const marks = root.querySelectorAll("mark.hl");
+  for (const m of marks) {
+    const parent = m.parentNode;
+    if (!parent) continue;
+    parent.replaceChild(document.createTextNode(m.textContent || ""), m);
+    parent.normalize();
+  }
+}
+
+function highlightDomMatches(root, query) {
+  clearDomHighlights(root);
+  const q = query.trim().toLowerCase();
+  if (!root || !q) return 0;
+
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const textNodes = [];
+  let node;
+  while ((node = walker.nextNode())) {
+    if (!node.nodeValue || !node.nodeValue.toLowerCase().includes(q)) continue;
+    const parentTag = node.parentElement?.tagName;
+    if (parentTag === "SCRIPT" || parentTag === "STYLE" || parentTag === "MARK") continue;
+    textNodes.push(node);
+  }
+
+  let hits = 0;
+  let firstMark = null;
+  for (const tNode of textNodes) {
+    const text = tNode.nodeValue;
+    const lower = text.toLowerCase();
+    const frag = document.createDocumentFragment();
+    let start = 0;
+    let pos = lower.indexOf(q, start);
+    while (pos >= 0) {
+      if (pos > start) {
+        frag.appendChild(document.createTextNode(text.slice(start, pos)));
+      }
+      const mark = document.createElement("mark");
+      mark.className = "hl";
+      mark.textContent = text.slice(pos, pos + q.length);
+      if (!firstMark) firstMark = mark;
+      frag.appendChild(mark);
+      hits++;
+      start = pos + q.length;
+      pos = lower.indexOf(q, start);
+    }
+    if (start < text.length) {
+      frag.appendChild(document.createTextNode(text.slice(start)));
+    }
+    tNode.parentNode?.replaceChild(frag, tNode);
+  }
+
+  firstMark?.scrollIntoView({ behavior: "smooth", block: "center" });
+  return hits;
+}
+
+function applyActiveSearch() {
+  const q = els.searchInput.value;
+  if (!state.activeViewer) {
+    els.searchCount.textContent = "";
+    return;
+  }
+  state.activeViewer.beforeSearch?.(q);
+  let hits = 0;
+  if (typeof state.activeViewer.setFilter === "function") {
+    hits = state.activeViewer.setFilter(q) || 0;
+  } else if (state.activeViewer.searchRoot) {
+    hits = highlightDomMatches(state.activeViewer.searchRoot, q);
+  }
+  els.searchCount.textContent = q.trim() ? `${hits}` : "";
+}
 
 function renderDrawer() {
   els.sideDrawer.classList.toggle("hidden", !state.drawerOpen);
@@ -2348,7 +4969,6 @@ function renderDrawer() {
     return;
   }
 
-  // Files tab
   const combined = [...state.workspaceFiles];
   for (const rf of state.recentFiles) {
     if (!combined.some((w) => w.path === rf.path)) combined.push(rf);
@@ -2371,7 +4991,6 @@ function renderDrawer() {
     pill.style.fontSize = "9px";
     pill.style.padding = "1px 4px";
     pill.style.borderRadius = "3px";
-    pill.style.color = "#fff";
     pill.textContent = (f.format || "doc").toUpperCase();
 
     const nameSpan = document.createElement("span");
@@ -2386,61 +5005,322 @@ function renderDrawer() {
   }
 }
 
-async function fetchFullBytesFromServer(pathStr, inlineB64 = null) {
+function showStreamProgress(fileName, loadedBytes, totalBytes) {
+  let card = els.stage.querySelector(".progress-wrap");
+  if (!card) {
+    card = document.createElement("div");
+    card.className = "progress-wrap";
+
+    const title = document.createElement("div");
+    title.className = "progress-title";
+    title.style.fontWeight = "600";
+
+    const sub = document.createElement("div");
+    sub.className = "progress-sub";
+    sub.style.fontSize = "12px";
+    sub.style.color = "var(--text-secondary)";
+    sub.style.marginTop = "4px";
+
+    const bar = document.createElement("div");
+    bar.className = "progress-bar";
+    const fill = document.createElement("div");
+    fill.className = "progress-fill";
+    bar.appendChild(fill);
+
+    card.appendChild(title);
+    card.appendChild(sub);
+    card.appendChild(bar);
+    els.stage.innerHTML = "";
+    els.stage.appendChild(card);
+  }
+  const pct = totalBytes > 0 ? Math.min(100, Math.round((loadedBytes / totalBytes) * 100)) : 0;
+  const loadedMb = (loadedBytes / (1024 * 1024)).toFixed(2);
+  const totalMb = (totalBytes / (1024 * 1024)).toFixed(2);
+  card.querySelector(".progress-title").textContent = `Loading ${fileName}…`;
+  card.querySelector(".progress-sub").textContent =
+    totalBytes > 0 ? `${loadedMb} / ${totalMb} MB (${pct}%)` : "Streaming from local disk…";
+  card.querySelector(".progress-fill").style.width = `${pct}%`;
+}
+
+async function fetchFullBytesFromServer(pathStr, inlineB64 = null, onProgress = null) {
   if (inlineB64) {
     return base64ToUint8Array(inlineB64);
   }
-  const chunks = [];
-  let offset = 0;
-  let total = 0;
-  while (true) {
-    const res = await bridge.callServerTool("app_read_file_chunk", {
-      path: pathStr,
-      offset,
-      length: 524288
-    });
-    const sc = res?.structuredContent;
-    if (!sc || typeof sc.base64 !== "string") {
-      throw new Error("Failed to stream document bytes from MCP server.");
+  const CHUNK_LEN = 524288;
+  const firstRes = await bridge.callServerTool("app_read_file_chunk", {
+    path: pathStr,
+    offset: 0,
+    length: CHUNK_LEN
+  });
+  const firstSc = firstRes?.structuredContent;
+  if (!firstSc || typeof firstSc.base64 !== "string") {
+    throw new Error("Failed to stream document bytes from MCP server.");
+  }
+
+  const firstPart = base64ToUint8Array(firstSc.base64);
+  const totalSize = typeof firstSc.totalSize === "number" ? firstSc.totalSize : firstPart.byteLength;
+  const merged = new Uint8Array(totalSize);
+  merged.set(firstPart, 0);
+
+  let loadedBytes = firstPart.byteLength;
+  onProgress?.(loadedBytes, totalSize);
+  if (firstSc.eof || firstSc.bytesRead === 0 || loadedBytes >= totalSize) {
+    return merged.subarray(0, loadedBytes);
+  }
+
+  const offsets = [];
+  for (let off = firstSc.bytesRead; off < totalSize; off += CHUNK_LEN) {
+    offsets.push(off);
+  }
+
+  let cursor = 0;
+  const workerCount = Math.min(3, offsets.length);
+  const workers = Array.from({ length: workerCount }, async () => {
+    while (cursor < offsets.length) {
+      const off = offsets[cursor++];
+      const res = await bridge.callServerTool("app_read_file_chunk", {
+        path: pathStr,
+        offset: off,
+        length: CHUNK_LEN
+      });
+      const sc = res?.structuredContent;
+      if (!sc || typeof sc.base64 !== "string") {
+        throw new Error(`Failed to stream chunk at offset ${off}.`);
+      }
+      const part = base64ToUint8Array(sc.base64);
+      if (off + part.byteLength <= merged.byteLength) {
+        merged.set(part, off);
+      }
+      loadedBytes += part.byteLength;
+      onProgress?.(Math.min(loadedBytes, totalSize), totalSize);
     }
-    const part = base64ToUint8Array(sc.base64);
-    chunks.push(part);
-    total += part.byteLength;
-    offset += sc.bytesRead;
-    if (sc.eof || sc.bytesRead === 0) break;
-  }
-  const merged = new Uint8Array(total);
-  let pos = 0;
-  for (const c of chunks) {
-    merged.set(c, pos);
-    pos += c.byteLength;
-  }
+  });
+
+  await Promise.all(workers);
   return merged;
 }
 
-async function renderDocumentBytes(bytes, fileMeta, focus = {}) {
+function cleanupActiveViewer() {
+  clearInterval(state.watchTimer);
+  state.watchTimer = null;
   state.activeViewer?.dispose?.();
   state.activeViewer = null;
   setSelectionPayload(null);
+}
+
+function shouldPreferNative(format) {
+  if (bridge.standalone || format === "csv") return false;
+  if (state.viewMode === "native") return true;
+  if (state.viewMode === "web") return false;
+  return format === "docx" || format === "pptx" || format === "pdf";
+}
+
+function updateModeControls(format) {
+  const showSwitch = Boolean(state.currentFile && format !== "csv" && !bridge.standalone);
+  els.modeSwitch.classList.toggle("hidden", !showSwitch);
+  els.btnModeNative.classList.toggle("active", state.activeMode === "native");
+  els.btnModeWeb.classList.toggle("active", state.activeMode === "web");
+
+  const showEngine = Boolean(
+    showSwitch && state.activeMode === "native" && state.activeEngine
+  );
+  els.engineBadge.classList.toggle("hidden", !showEngine);
+  if (showEngine) {
+    els.engineBadge.textContent = ENGINE_BADGE_MAP[state.activeEngine] || state.activeEngine;
+  }
+
+  const showAnnotate = Boolean(state.currentFile && state.activeMode === "native");
+  els.btnAnnotate.classList.toggle("hidden", !showAnnotate);
+  if (!showAnnotate) {
+    els.btnAnnotate.classList.remove("active");
+    els.annotateBadge.classList.add("hidden");
+  }
+
+  const showOpenLocal = Boolean(state.currentFile?.path && !bridge.standalone);
+  els.btnOpenLocal.classList.toggle("hidden", !showOpenLocal);
+
+  els.searchBox.classList.toggle("hidden", state.activeMode === "native");
+}
+
+function uint8ToBase64(u8) {
+  const CHUNK = 0x8000;
+  let bin = "";
+  for (let i = 0; i < u8.length; i += CHUNK) {
+    bin += String.fromCharCode(...u8.subarray(i, i + CHUNK));
+  }
+  return btoa(bin);
+}
+
+async function openDocumentSmart(fileMeta, opts = {}) {
+  const mySeq = ++renderSeq;
+  const format = fileMeta.format || inferFormatFromName(fileMeta.name);
+  const focus = opts.focus || {};
+  state.lastFocus = focus;
+
+  const wantNative =
+    opts.wantMode === "native"
+      ? !bridge.standalone && format !== "csv"
+      : opts.wantMode === "web"
+        ? false
+        : shouldPreferNative(format);
+
+  if (wantNative) {
+    cleanupActiveViewer();
+    state.currentFile = fileMeta;
+    els.fileBadge.style.display = "inline-flex";
+    els.extPill.className = `ext-pill ext-${format}`;
+    els.extPill.textContent = format.toUpperCase();
+    els.fileTitle.textContent = fileMeta.name;
+    els.fileTitle.title = fileMeta.path || fileMeta.name;
+    state.activeMode = "native";
+    state.activeEngine = "";
+    updateModeControls(format);
+    showStageMessage(`Rendering native layout for ${fileMeta.name}…`);
+
+    try {
+      const cacheKey = fileMeta.path || fileMeta.uri || fileMeta.name;
+      const fallbackBytes =
+        opts.predecodedBytes ||
+        (state.cachedWebBytesKey === cacheKey ? state.cachedWebBytes : null);
+      let b64 = opts.inlineBase64 || null;
+      if (!fileMeta.path && !b64 && fallbackBytes) {
+        b64 = uint8ToBase64(fallbackBytes);
+      }
+      const prepRes = await bridge.callServerTool("app_prepare_native_view", {
+        ...(fileMeta.path ? { path: fileMeta.path } : {}),
+        name: fileMeta.name,
+        ...(!fileMeta.path && b64 ? { base64: b64 } : {}),
+        forceRefresh: Boolean(opts.forceRefresh)
+      });
+      if (mySeq !== renderSeq) return;
+
+      const sc = prepRes?.structuredContent;
+      if (sc?.supported) {
+        cleanupActiveViewer();
+        state.currentFile = fileMeta;
+        state.activeMode = "native";
+        state.activeEngine = sc.engine || "";
+        const viewer = renderNativePagesView(sc, fileMeta, els.stage, bridge, {
+          initialPage: opts.preservePage || 1,
+          barHostEl: els.appShell,
+          onAnnotationCountChange: (count) => {
+            els.annotateBadge.textContent = String(count);
+            els.annotateBadge.classList.toggle("hidden", count === 0);
+          },
+          onAnnotateModeChange: (on) => {
+            els.btnAnnotate.classList.toggle("active", on);
+          },
+          onOutlineUpdated: (items) => {
+            state.outline = items;
+            renderDrawer();
+          },
+          onToast: showToast
+        });
+        state.activeViewer = viewer;
+        state.outline = viewer.outline || [];
+        updateModeControls(format);
+        applyVisualPrefs(false);
+        renderDrawer();
+        startLiveWatcher();
+        bridge.reportSize();
+        return;
+      }
+
+      if (opts.wantMode === "native") {
+        showToast(sc?.reason || "Native layout unavailable — switching to Web view");
+      }
+    } catch (err) {
+      if (mySeq !== renderSeq) return;
+      if (opts.wantMode === "native") {
+        showToast(err?.message || "Native layout failed — switching to Web view");
+      }
+    }
+  }
+
+  // Web mode rendering
+  let bytes = opts.predecodedBytes || null;
+  const cacheKey = fileMeta.path || fileMeta.uri || fileMeta.name;
+  if (!bytes && !opts.forceRefresh && state.cachedWebBytes && state.cachedWebBytesKey === cacheKey) {
+    bytes = state.cachedWebBytes;
+  }
+  if (!bytes && opts.inlineBase64) {
+    bytes = base64ToUint8Array(opts.inlineBase64);
+  }
+  if (!bytes && fileMeta.path) {
+    showStreamProgress(fileMeta.name, 0, fileMeta.size || 0);
+    bytes = await fetchFullBytesFromServer(fileMeta.path, null, (loaded, total) => {
+      if (mySeq === renderSeq) showStreamProgress(fileMeta.name, loaded, total);
+    });
+  }
+  if (!bytes && fileMeta.uri?.startsWith("antigravity-file://")) {
+    const res = await bridge.readHostResource(fileMeta.uri);
+    const item = Array.isArray(res?.contents) ? res.contents[0] : res;
+    if (typeof item?.blob === "string" && item.blob.length > 0) {
+      bytes = base64ToUint8Array(item.blob);
+    } else if (typeof item?.text === "string") {
+      bytes = new TextEncoder().encode(item.text);
+    }
+  }
+  if (mySeq !== renderSeq) return;
+  if (!bytes) {
+    throw new Error("Unable to load document bytes.");
+  }
+
+  state.cachedWebBytes = bytes;
+  state.cachedWebBytesKey = cacheKey;
+  await renderDocumentBytes(bytes, fileMeta, focus);
+}
+
+async function renderDocumentBytes(bytes, fileMeta, focus = {}) {
+  cleanupActiveViewer();
 
   state.currentFile = fileMeta;
+  state.activeMode = "web";
+  state.activeEngine = "";
+  state.cachedWebBytes = bytes;
+  state.cachedWebBytesKey = fileMeta.path || fileMeta.uri || fileMeta.name;
+
   els.fileBadge.style.display = "inline-flex";
   els.extPill.className = `ext-pill ext-${fileMeta.format}`;
   els.extPill.textContent = fileMeta.format.toUpperCase();
   els.fileTitle.textContent = fileMeta.name;
   els.fileTitle.title = fileMeta.path || fileMeta.name;
+  updateModeControls(fileMeta.format);
 
   const fmt = fileMeta.format;
   let viewer;
   if (fmt === "docx") {
-    viewer = await renderDocx(bytes, els.stage);
+    viewer = await renderDocx(bytes, els.stage, {
+      onOpenLink: (href) => bridge.openLink(href)
+    });
   } else if (fmt === "xlsx" || fmt === "csv") {
+    const uriToWrite = fileMeta.uri;
     viewer = await renderSpreadsheet(bytes, fmt, fileMeta.name, els.stage, {
       initialSheet: focus.sheet,
+      canWrite: Boolean(
+        fmt === "csv" &&
+        uriToWrite?.startsWith("antigravity-file://") &&
+        bridge.canWriteHostResource()
+      ),
+      onSaveCsv: async (csvText) => {
+        const writeRes = await bridge.writeHostResource(uriToWrite, { text: csvText });
+        if (writeRes?.isError) {
+          throw new Error(writeRes.error || "Failed to save file.");
+        }
+        showToast(`Saved ${fileMeta.name}`);
+      },
+      onSearchCount: (hits) => {
+        els.searchCount.textContent = hits === null ? "" : String(hits);
+      },
       onSelectionChange: (sel) => setSelectionPayload(sel)
     });
   } else if (fmt === "pptx") {
-    viewer = await renderPptx(bytes, els.stage, { initialSlide: focus.slide });
+    viewer = await renderPptx(bytes, els.stage, {
+      initialSlide: focus.slide,
+      onRender: () => {
+        if (els.searchInput.value.trim()) applyActiveSearch();
+      }
+    });
   } else if (fmt === "pdf") {
     viewer = await renderPdf(bytes, fileMeta, els.stage, bridge);
   } else {
@@ -2449,34 +5329,63 @@ async function renderDocumentBytes(bytes, fileMeta, focus = {}) {
 
   state.activeViewer = viewer;
   state.outline = viewer.outline || [];
-  applyVisualPrefs();
+  applyVisualPrefs(false);
+  if (els.searchInput.value.trim()) {
+    applyActiveSearch();
+  } else {
+    els.searchCount.textContent = "";
+  }
   renderDrawer();
   startLiveWatcher();
+  bridge.reportSize();
+}
+
+async function invokeOpenInLocalApp(absPath) {
+  const res = await bridge.callServerTool("app_open_in_native_app", { path: absPath });
+  if (res?.isError) {
+    throw new Error(res.content?.[0]?.text || "调用本机 Office 打开失败");
+  }
+  return res?.structuredContent || {};
 }
 
 async function openRemotePath(filePath, focus = {}) {
   if (bridge.standalone) return;
   try {
-    els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Loading ${filePath}…</div>`;
+    if (state.linkClickAction === "local_app") {
+      await invokeOpenInLocalApp(filePath);
+      showToast(`已用本机应用打开：${filePath}`);
+      return;
+    }
+    showStageMessage(`Loading ${filePath}…`);
     const res = await bridge.callServerTool("preview_office_file", {
       path: filePath,
       ...(focus.sheet ? { sheet: focus.sheet } : {}),
       ...(focus.slide ? { slide: focus.slide } : {})
     });
+    if (res?.isError) {
+      throw new Error(res.content?.[0]?.text || "Failed to open file");
+    }
     if (res?.structuredContent) {
       await handleStructuredResult(res.structuredContent);
     }
   } catch (err) {
+    cleanupActiveViewer();
+    state.currentFile = null;
+    updateModeControls("csv");
+    showStageMessage(`Failed to open file: ${err.message || err}`, true);
     showToast(err.message || "Failed to open file");
   }
 }
 
 async function handleLocalDroppedFile(file) {
   const ext = (file.name.split(".").pop() || "").toLowerCase();
+  if (ext === "xls") {
+    showToast("Legacy .xls binary format is not supported. Save as .xlsx or .csv.");
+    return;
+  }
   const map = {
     docx: "docx",
     xlsx: "xlsx",
-    xls: "xlsx",
     csv: "csv",
     tsv: "csv",
     pptx: "pptx",
@@ -2498,15 +5407,29 @@ async function handleLocalDroppedFile(file) {
 }
 
 function renderBrowserHome() {
+  els.toolbar?.classList.remove("hidden");
   els.fileBadge.style.display = "none";
   const home = document.createElement("div");
   home.className = "home-screen";
 
   home.innerHTML = `
-    <h2 style="margin:0 0 6px;font-size:17px;">Antigravity Office & Document Preview</h2>
-    <p style="margin:0 0 16px;color:var(--text-secondary);">
+    <h2 style="margin:0 0 6px;font-size:17px;">Office &amp; Document Preview</h2>
+    <p style="margin:0 0 14px;color:var(--text-secondary);">
       100% offline sandboxed viewer for <strong>.docx</strong>, <strong>.xlsx</strong>, <strong>.csv</strong>, <strong>.pptx</strong>, and <strong>.pdf</strong>.
     </p>
+    <div class="link-mode-card">
+      <div class="link-mode-title">点击对话中蓝色文件链接时的默认行为</div>
+      <div class="link-mode-options">
+        <button id="opt-mode-preview" class="link-mode-opt${state.linkClickAction === "preview" ? " active" : ""}">
+          <span class="opt-name">侧栏无锁预览（默认）</span>
+          <span class="opt-desc">原版排版快览、不锁原文件、支持画框批注</span>
+        </button>
+        <button id="opt-mode-local" class="link-mode-opt${state.linkClickAction === "local_app" ? " active" : ""}">
+          <span class="opt-name">直接用本机 Office 打开</span>
+          <span class="opt-desc">点蓝字立刻呼出本地 Word / Excel / PPT</span>
+        </button>
+      </div>
+    </div>
     <div class="path-bar">
       <input id="home-path-input" class="path-input" placeholder="Paste local file path (e.g. D:\\report.docx or ~/metrics.xlsx)…" />
       <button id="home-open-btn" class="btn btn-primary">Open File</button>
@@ -2514,13 +5437,45 @@ function renderBrowserHome() {
     <div id="home-drop-zone" class="drop-zone">
       <div style="font-weight:600;margin-bottom:4px;">Drop any Office or PDF file here, or click to browse</div>
       <div style="font-size:11.5px;color:var(--text-secondary);">Zero cloud upload — parsed locally inside isolated iframe</div>
-      <input id="home-file-picker" type="file" accept=".docx,.xlsx,.xls,.csv,.tsv,.pptx,.pdf" style="display:none;" />
+      <input id="home-file-picker" type="file" accept=".docx,.xlsx,.csv,.tsv,.pptx,.pdf" style="display:none;" />
     </div>
     <div id="home-quick-list"></div>
   `;
 
   els.stage.innerHTML = "";
   els.stage.appendChild(home);
+
+  const btnOptPreview = home.querySelector("#opt-mode-preview");
+  const btnOptLocal = home.querySelector("#opt-mode-local");
+  async function selectLinkClickAction(nextAction) {
+    const prevAction = state.linkClickAction;
+    state.linkClickAction = nextAction;
+    btnOptPreview.classList.toggle("active", nextAction === "preview");
+    btnOptLocal.classList.toggle("active", nextAction === "local_app");
+    if (!bridge.standalone) {
+      try {
+        const res = await bridge.callServerTool("app_update_preferences", {
+          linkClickAction: nextAction
+        });
+        if (res?.isError) {
+          throw new Error(res.content?.[0]?.text || "保存偏好设置失败");
+        }
+      } catch (err) {
+        state.linkClickAction = prevAction;
+        btnOptPreview.classList.toggle("active", prevAction === "preview");
+        btnOptLocal.classList.toggle("active", prevAction === "local_app");
+        showToast(err?.message || "保存偏好设置失败，请重试");
+        return;
+      }
+    }
+    showToast(
+      nextAction === "local_app"
+        ? "已切换：点蓝字直接用本机 Office 打开"
+        : "已切换：点蓝字在侧栏无锁预览"
+    );
+  }
+  btnOptPreview.onclick = () => selectLinkClickAction("preview");
+  btnOptLocal.onclick = () => selectLinkClickAction("local_app");
 
   const pathInput = home.querySelector("#home-path-input");
   const openBtn = home.querySelector("#home-open-btn");
@@ -2537,6 +5492,9 @@ function renderBrowserHome() {
   });
 
   dropZone.onclick = () => picker.click();
+  dropZone.addEventListener("dragenter", () => dropZone.classList.add("dragover"));
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", () => dropZone.classList.remove("dragover"));
   picker.onchange = () => {
     if (picker.files?.[0]) handleLocalDroppedFile(picker.files[0]);
   };
@@ -2552,11 +5510,31 @@ function renderBrowserHome() {
     for (const item of items.slice(0, 10)) {
       const row = document.createElement("button");
       row.className = "drawer-item";
-      row.innerHTML = `<span class="ext-pill ext-${item.format}" style="font-size:9px;padding:1px 5px;border-radius:3px;color:#fff;">${item.format.toUpperCase()}</span><span class="name">${item.name}</span><span style="color:var(--text-tertiary);font-size:11px;">${(item.size / 1024).toFixed(1)} KB</span>`;
+
+      const pill = document.createElement("span");
+      pill.className = `ext-pill ext-${item.format || "docx"}`;
+      pill.style.fontSize = "9px";
+      pill.style.padding = "1px 5px";
+      pill.style.borderRadius = "3px";
+      pill.textContent = (item.format || "doc").toUpperCase();
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "name";
+      nameEl.textContent = item.name;
+
+      const sizeEl = document.createElement("span");
+      sizeEl.style.color = "var(--text-tertiary)";
+      sizeEl.style.fontSize = "11px";
+      sizeEl.textContent = `${((item.size || 0) / 1024).toFixed(1)} KB`;
+
+      row.appendChild(pill);
+      row.appendChild(nameEl);
+      row.appendChild(sizeEl);
       row.onclick = () => openRemotePath(item.path);
       quickList.appendChild(row);
     }
   }
+  bridge.reportSize();
 }
 
 function inferFormatFromName(fileName = "") {
@@ -2564,7 +5542,6 @@ function inferFormatFromName(fileName = "") {
   const map = {
     docx: "docx",
     xlsx: "xlsx",
-    xls: "xlsx",
     csv: "csv",
     tsv: "csv",
     pptx: "pptx",
@@ -2573,18 +5550,353 @@ function inferFormatFromName(fileName = "") {
   return map[ext] || "docx";
 }
 
-async function openAntigravityFileResource(fileObj) {
+async function streamAndRenderMatch(match, resourceUri = "", opts = {}) {
+  const fileMeta = {
+    path: match.path,
+    uri: match.uri,
+    name: match.name,
+    format: match.format || inferFormatFromName(match.name),
+    size: match.size || 0,
+    mtimeMs: match.mtimeMs || Date.now()
+  };
+  await openDocumentSmart(fileMeta, opts);
+  if (resourceUri) state.loadedResourceUri = resourceUri;
+}
+
+function renderFallbackCard(fileName, reasonText, matches = [], resourceUri = "") {
+  const card = document.createElement("div");
+  card.className = "fallback-card";
+
+  const title = document.createElement("h3");
+  title.style.margin = "0 0 8px";
+  title.textContent = `Large or Restricted File: ${fileName}`;
+  card.appendChild(title);
+
+  const reason = document.createElement("div");
+  reason.className = "fallback-reason";
+  reason.textContent = reasonText;
+  card.appendChild(reason);
+
+  if (matches.length > 0) {
+    const pickLabel = document.createElement("div");
+    pickLabel.style.fontWeight = "600";
+    pickLabel.style.marginBottom = "8px";
+    pickLabel.textContent = "Multiple matching local files found — click one to open:";
+    card.appendChild(pickLabel);
+
+    const list = document.createElement("div");
+    list.className = "match-list";
+    for (const m of matches) {
+      const btn = document.createElement("button");
+      btn.className = "match-item";
+
+      const left = document.createElement("div");
+      left.style.minWidth = "0";
+      left.style.flex = "1";
+      const nm = document.createElement("div");
+      nm.style.fontWeight = "600";
+      nm.textContent = m.name;
+      const pth = document.createElement("div");
+      pth.className = "match-path";
+      pth.textContent = m.path;
+      pth.title = m.path;
+      left.appendChild(nm);
+      left.appendChild(pth);
+
+      const sz = document.createElement("span");
+      sz.style.fontSize = "11.5px";
+      sz.style.color = "var(--text-secondary)";
+      sz.style.whiteSpace = "nowrap";
+      sz.textContent = `${((m.size || 0) / (1024 * 1024)).toFixed(2)} MB`;
+
+      btn.appendChild(left);
+      btn.appendChild(sz);
+      btn.onclick = async () => {
+        try {
+          state.failedResourceUri = "";
+          await streamAndRenderMatch(m, resourceUri);
+        } catch (err) {
+          renderFallbackCard(fileName, err.message || String(err), matches, resourceUri);
+        }
+      };
+      list.appendChild(btn);
+    }
+    card.appendChild(list);
+  }
+
+  const tip = document.createElement("p");
+  tip.style.margin = "0 0 10px";
+  tip.style.color = "var(--text-secondary)";
+  tip.textContent =
+    "Antigravity's built-in file bridge limits direct reads to 10 MB. Paste the local file path or drop the file below to stream any size locally:";
+  card.appendChild(tip);
+
+  const pathBar = document.createElement("div");
+  pathBar.className = "path-bar";
+  const pathInput = document.createElement("input");
+  pathInput.className = "path-input";
+  pathInput.placeholder = `Paste full path to ${fileName} (e.g. E:\\docs\\${fileName})…`;
+  const openBtn = document.createElement("button");
+  openBtn.className = "btn btn-primary";
+  openBtn.textContent = "Open File";
+  openBtn.onclick = () => {
+    const v = pathInput.value.trim();
+    if (v) {
+      state.failedResourceUri = "";
+      openRemotePath(v);
+    }
+  };
+  pathInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && pathInput.value.trim()) {
+      state.failedResourceUri = "";
+      openRemotePath(pathInput.value.trim());
+    }
+  });
+  pathBar.appendChild(pathInput);
+  pathBar.appendChild(openBtn);
+  card.appendChild(pathBar);
+
+  const dropZone = document.createElement("div");
+  dropZone.className = "drop-zone";
+  dropZone.style.marginBottom = "0";
+  const dTitle = document.createElement("div");
+  dTitle.style.fontWeight = "600";
+  dTitle.textContent = "Drop file here, or click to browse";
+  const picker = document.createElement("input");
+  picker.type = "file";
+  picker.accept = ".docx,.xlsx,.csv,.tsv,.pptx,.pdf";
+  picker.style.display = "none";
+  dropZone.onclick = () => picker.click();
+  dropZone.addEventListener("dragenter", () => dropZone.classList.add("dragover"));
+  dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+  dropZone.addEventListener("drop", () => dropZone.classList.remove("dragover"));
+  picker.onchange = () => {
+    if (picker.files?.[0]) handleLocalDroppedFile(picker.files[0]);
+  };
+  dropZone.appendChild(dTitle);
+  dropZone.appendChild(picker);
+  card.appendChild(dropZone);
+
+  els.stage.innerHTML = "";
+  els.stage.appendChild(card);
+  bridge.reportSize();
+}
+
+function renderLocalOpenedCard(match) {
+  cleanupActiveViewer();
+  state.currentFile = null;
+  els.toolbar?.classList.add("hidden");
+  els.sideDrawer?.classList.add("hidden");
+
+  const card = document.createElement("div");
+  card.className = "fallback-card local-opened-card";
+  card.style.marginTop = "48px";
+  card.style.textAlign = "center";
+
+  const h3 = document.createElement("h3");
+  h3.style.margin = "0 0 8px";
+  h3.textContent = `已直接用本机应用打开：${match.name}`;
+  card.appendChild(h3);
+
+  const pathEl = document.createElement("div");
+  pathEl.className = "match-path";
+  pathEl.style.marginBottom = "12px";
+  pathEl.textContent = match.path;
+  pathEl.title = match.path;
+  card.appendChild(pathEl);
+
+  const note = document.createElement("div");
+  note.style.fontSize = "12px";
+  note.style.color = "var(--text-secondary)";
+  note.style.lineHeight = "1.6";
+  note.textContent =
+    "Antigravity 客户端在点击蓝字链接时会固定打开右侧标签页，本插件已为您自动直接唤起本机 Office。可直接关闭此标签页；如需改回侧栏预览，请在左侧插件栏调整。";
+  card.appendChild(note);
+
+  els.stage.innerHTML = "";
+  els.stage.appendChild(card);
+  bridge.reportSize();
+}
+
+function renderLocalLaunchPicker(fileName, matches, fileObj, resourceUri) {
+  const card = document.createElement("div");
+  card.className = "fallback-card local-opened-card";
+
+  const title = document.createElement("h3");
+  title.style.margin = "0 0 8px";
+  title.textContent = `准备用本机应用打开：${fileName}`;
+  card.appendChild(title);
+
+  if (matches.length > 0) {
+    const label = document.createElement("div");
+    label.style.marginBottom = "8px";
+    label.style.color = "var(--text-secondary)";
+    label.textContent = "找到多个同名文件，点击一个用本机 Office 打开：";
+    card.appendChild(label);
+
+    const list = document.createElement("div");
+    list.className = "match-list";
+    for (const m of matches) {
+      const btn = document.createElement("button");
+      btn.className = "match-item";
+      const nm = document.createElement("div");
+      nm.style.fontWeight = "600";
+      nm.textContent = m.name;
+      const pt = document.createElement("div");
+      pt.className = "match-path";
+      pt.textContent = m.path;
+      const left = document.createElement("div");
+      left.style.minWidth = "0";
+      left.appendChild(nm);
+      left.appendChild(pt);
+      btn.appendChild(left);
+      btn.onclick = async () => {
+        try {
+          await invokeOpenInLocalApp(m.path);
+          state.handledLocalLaunchUri = resourceUri;
+          renderLocalOpenedCard(m);
+        } catch (err) {
+          showToast(err.message || "打开失败");
+        }
+      };
+      list.appendChild(btn);
+    }
+    card.appendChild(list);
+  } else {
+    const tip = document.createElement("p");
+    tip.style.margin = "0 0 10px";
+    tip.style.color = "var(--text-secondary)";
+    tip.textContent = `未在浅层目录找到 ${fileName}，请粘贴一次完整路径（之后会自动记住所在文件夹）：`;
+    card.appendChild(tip);
+
+    const bar = document.createElement("div");
+    bar.className = "path-bar";
+    const input = document.createElement("input");
+    input.className = "path-input";
+    input.placeholder = `例如 E:\\docs\\${fileName}`;
+    const goBtn = document.createElement("button");
+    goBtn.className = "btn btn-primary";
+    goBtn.textContent = "用本机打开";
+    goBtn.onclick = async () => {
+      const v = input.value.trim();
+      if (!v) return;
+      try {
+        const sc = await invokeOpenInLocalApp(v);
+        renderLocalOpenedCard({ path: sc?.path || v, name: sc?.name || fileName });
+      } catch (err) {
+        showToast(err.message || "路径无效或无法打开");
+      }
+    };
+    bar.appendChild(input);
+    bar.appendChild(goBtn);
+    card.appendChild(bar);
+  }
+
+  const fallbackBtn = document.createElement("button");
+  fallbackBtn.className = "btn";
+  fallbackBtn.style.marginTop = "10px";
+  fallbackBtn.textContent = "改为在侧栏无锁预览";
+  fallbackBtn.onclick = () => openAntigravityFileResource(fileObj, { forcePreview: true });
+  card.appendChild(fallbackBtn);
+
+  els.stage.innerHTML = "";
+  els.stage.appendChild(card);
+  bridge.reportSize();
+}
+
+async function openAntigravityFileResource(fileObj, opts = {}) {
   const resourceUri = fileObj?.resourceUri || "";
   const fileName = fileObj?.name || "Document";
+  const forcePreview = Boolean(opts.forcePreview);
   if (!resourceUri) return;
-  if (state.loadedResourceUri === resourceUri || state.loadingResourceUri === resourceUri) {
+
+  if (!forcePreview && state.linkClickAction === "local_app" && !bridge.standalone) {
+    if (
+      state.handledLocalLaunchUri === resourceUri ||
+      state.loadingResourceUri === resourceUri
+    ) {
+      return;
+    }
+    state.lastFileObj = fileObj;
+    state.loadingResourceUri = resourceUri;
+    state.isFileViewerMode = true;
+    try {
+      showStageMessage(`正在用本机 Office 打开 ${fileName}…`);
+      let matches = Array.isArray(opts.localMatches) ? opts.localMatches : null;
+      if (!matches) {
+        const locRes = await bridge.callServerTool("app_locate_file_by_name", { name: fileName });
+        matches = Array.isArray(locRes?.structuredContent?.matches)
+          ? locRes.structuredContent.matches
+          : [];
+      }
+      const largeMatches = matches.filter((m) => (m.size || 0) > 10 * 1024 * 1024);
+      const exactMatch =
+        matches.length === 1 ? matches[0] : largeMatches.length === 1 ? largeMatches[0] : null;
+      if (exactMatch) {
+        await invokeOpenInLocalApp(exactMatch.path);
+        state.handledLocalLaunchUri = resourceUri;
+        renderLocalOpenedCard(exactMatch);
+      } else {
+        els.toolbar?.classList.remove("hidden");
+        renderLocalLaunchPicker(fileName, matches, fileObj, resourceUri);
+      }
+    } catch (err) {
+      showToast(err.message || "调用本机 Office 失败，改为侧栏预览");
+      state.loadingResourceUri = "";
+      await openAntigravityFileResource(fileObj, { forcePreview: true });
+      return;
+    } finally {
+      state.loadingResourceUri = "";
+    }
     return;
   }
+
+  els.toolbar?.classList.remove("hidden");
+
+  if (
+    state.loadedResourceUri === resourceUri ||
+    state.loadingResourceUri === resourceUri ||
+    state.failedResourceUri === resourceUri
+  ) {
+    return;
+  }
+  state.lastFileObj = fileObj;
   state.loadingResourceUri = resourceUri;
   state.isFileViewerMode = true;
   state.drawerTab = "outline";
-  els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Rendering ${fileName}…</div>`;
 
+  const format =
+    fileObj.format && fileObj.format !== "unknown"
+      ? fileObj.format
+      : inferFormatFromName(fileName);
+
+  // Fast path for Native mode: locate local file directly without pulling >10MB bytes through host bridge
+  if (shouldPreferNative(format) && !bridge.standalone) {
+    try {
+      showStageMessage(`Locating ${fileName} for native layout…`);
+      const locRes = await bridge.callServerTool("app_locate_file_by_name", { name: fileName });
+      const matches = Array.isArray(locRes?.structuredContent?.matches)
+        ? locRes.structuredContent.matches
+        : [];
+      const largeMatches = matches.filter((m) => (m.size || 0) > 10 * 1024 * 1024);
+      if (matches.length === 1) {
+        state.failedResourceUri = "";
+        await streamAndRenderMatch(matches[0], resourceUri);
+        state.loadingResourceUri = "";
+        return;
+      }
+      if (largeMatches.length === 1) {
+        state.failedResourceUri = "";
+        await streamAndRenderMatch(largeMatches[0], resourceUri);
+        state.loadingResourceUri = "";
+        return;
+      }
+    } catch {
+      // Fall back to host resource read
+    }
+  }
+
+  showStageMessage(`Rendering ${fileName}…`);
   try {
     const res = await bridge.readHostResource(resourceUri);
     const item = Array.isArray(res?.contents) ? res.contents[0] : res;
@@ -2600,23 +5912,58 @@ async function openAntigravityFileResource(fileObj) {
       throw new Error("Resource did not contain binary blob or text content.");
     }
 
-    const format =
-      fileObj.format && fileObj.format !== "unknown"
-        ? fileObj.format
-        : inferFormatFromName(fileName);
-
     state.loadedResourceUri = resourceUri;
-    await renderDocumentBytes(bytes, {
-      path: "",
-      uri: resourceUri,
-      name: fileName,
-      format,
-      size: bytes.byteLength,
-      mtimeMs: Date.now()
-    });
-  } catch (err) {
-    state.loadedResourceUri = "";
-    els.stage.innerHTML = `<div style="padding:24px;color:#ef4444;">Failed to load ${fileName}: ${err.message || err}</div>`;
+    state.failedResourceUri = "";
+    await openDocumentSmart(
+      {
+        path: "",
+        uri: resourceUri,
+        name: fileName,
+        format,
+        size: bytes.byteLength,
+        mtimeMs: Date.now()
+      },
+      {
+        inlineBase64: typeof item.blob === "string" ? item.blob : null,
+        predecodedBytes: bytes
+      }
+    );
+  } catch (hostErr) {
+    try {
+      showStageMessage(`Host limit exceeded — locating "${fileName}" locally…`);
+      const locRes = await bridge.callServerTool("app_locate_file_by_name", { name: fileName });
+      const matches = Array.isArray(locRes?.structuredContent?.matches)
+        ? locRes.structuredContent.matches
+        : [];
+      const largeMatches = matches.filter((m) => (m.size || 0) > 10 * 1024 * 1024);
+
+      if (matches.length === 1) {
+        await streamAndRenderMatch(matches[0], resourceUri);
+        return;
+      }
+      if (largeMatches.length === 1) {
+        await streamAndRenderMatch(largeMatches[0], resourceUri);
+        return;
+      }
+
+      state.loadedResourceUri = "";
+      state.failedResourceUri = resourceUri;
+      renderFallbackCard(
+        fileName,
+        hostErr?.message || String(hostErr),
+        matches,
+        resourceUri
+      );
+    } catch (fallbackErr) {
+      state.loadedResourceUri = "";
+      state.failedResourceUri = resourceUri;
+      renderFallbackCard(
+        fileName,
+        `${hostErr?.message || hostErr}\n${fallbackErr?.message || fallbackErr}`,
+        [],
+        resourceUri
+      );
+    }
   } finally {
     state.loadingResourceUri = "";
   }
@@ -2629,20 +5976,52 @@ async function handleStructuredResult(sc) {
   if (sc.preferences) {
     if (typeof sc.preferences.paperMode === "boolean") state.paperMode = sc.preferences.paperMode;
     if (typeof sc.preferences.zoom === "number") state.zoom = sc.preferences.zoom;
+    if (
+      sc.preferences.viewMode === "auto" ||
+      sc.preferences.viewMode === "native" ||
+      sc.preferences.viewMode === "web"
+    ) {
+      state.viewMode = sc.preferences.viewMode;
+    }
+    if (
+      sc.preferences.linkClickAction === "preview" ||
+      sc.preferences.linkClickAction === "local_app"
+    ) {
+      state.linkClickAction = sc.preferences.linkClickAction;
+    }
   }
 
   if (sc.mode === "antigravity_file" && sc.file?.resourceUri) {
-    await openAntigravityFileResource(sc.file);
+    clearTimeout(state.pendingFileTimer);
+    state.pendingFileTimer = null;
+    state.pendingFileObj = null;
+    if (sc.launchedLocally && sc.localFile) {
+      state.handledLocalLaunchUri = sc.file.resourceUri;
+      renderLocalOpenedCard(sc.localFile);
+      return;
+    }
+    await openAntigravityFileResource(sc.file, { localMatches: sc.localMatches });
     return;
   }
 
+  els.toolbar?.classList.remove("hidden");
+
   state.isFileViewerMode = false;
   if (sc.mode === "document" && sc.file) {
-    const bytes = await fetchFullBytesFromServer(sc.file.path, sc.file.inlineBase64);
-    await renderDocumentBytes(bytes, sc.file, sc.focus || {});
+    await openDocumentSmart(sc.file, {
+      inlineBase64: sc.file.inlineBase64,
+      focus: sc.focus || {}
+    });
   } else {
+    cleanupActiveViewer();
+    state.currentFile = null;
+    state.cachedWebBytes = null;
+    state.cachedWebBytesKey = "";
+    state.outline = [];
+    state.activeEngine = "";
+    updateModeControls("csv");
     state.drawerTab = "files";
-    state.drawerOpen = state.workspaceFiles.length > 0;
+    state.drawerOpen = state.workspaceFiles.length > 0 && !bridge.isInlineSurface();
     renderDrawer();
     renderBrowserHome();
   }
@@ -2653,19 +6032,39 @@ function startLiveWatcher() {
   if (!state.currentFile?.path || bridge.standalone) return;
 
   state.watchTimer = setInterval(async () => {
+    if (document.hidden) return;
     try {
       const res = await bridge.callServerTool("app_stat_file", {
         path: state.currentFile.path
       });
       const st = res?.structuredContent;
       if (st?.exists && st.mtimeMs && st.mtimeMs > state.currentFile.mtimeMs) {
-        const bytes = await fetchFullBytesFromServer(state.currentFile.path, null);
-        await renderDocumentBytes(bytes, {
-          ...state.currentFile,
-          size: st.size,
-          mtimeMs: st.mtimeMs
-        });
-        showToast("Auto-reloaded latest AI edits");
+        const ann = state.activeViewer?.getAnnotator?.();
+        if (ann?.hasUnsent?.()) {
+          state.currentFile.mtimeMs = st.mtimeMs;
+          showToast("文档已更新 — 发送批注后点击右上角 ↻ 可查看最新版");
+          return;
+        }
+        const prevPage = state.activeViewer?.getCurrentPage?.() || 1;
+        const keepMode = state.activeMode;
+        await openDocumentSmart(
+          {
+            ...state.currentFile,
+            size: st.size,
+            mtimeMs: st.mtimeMs
+          },
+          {
+            wantMode: keepMode,
+            forceRefresh: true,
+            preservePage: prevPage,
+            focus: state.lastFocus
+          }
+        );
+        showToast(
+          keepMode === "native"
+            ? "Auto-reloaded native layout"
+            : "Auto-reloaded latest edits"
+        );
       }
     } catch {
       // Ignore transient stat error
@@ -2673,7 +6072,6 @@ function startLiveWatcher() {
   }, 2800);
 }
 
-// Global drag & drop anywhere on stage
 window.addEventListener("dragover", (e) => e.preventDefault());
 window.addEventListener("drop", (e) => {
   e.preventDefault();
@@ -2682,7 +6080,6 @@ window.addEventListener("drop", (e) => {
   }
 });
 
-// Toolbar bindings
 els.btnSidebar.onclick = () => {
   state.drawerOpen = !state.drawerOpen;
   renderDrawer();
@@ -2697,25 +6094,75 @@ els.tabOutline.onclick = () => {
 };
 els.btnPaper.onclick = () => {
   state.paperMode = !state.paperMode;
-  applyVisualPrefs();
+  applyVisualPrefs(false);
   if (!bridge.standalone) {
     bridge.callServerTool("app_update_preferences", { paperMode: state.paperMode }).catch(() => {});
   }
 };
 els.btnZoomOut.onclick = () => {
   state.zoom = Math.max(60, state.zoom - 10);
-  applyVisualPrefs();
+  applyVisualPrefs(true);
 };
 els.btnZoomIn.onclick = () => {
   state.zoom = Math.min(180, state.zoom + 10);
-  applyVisualPrefs();
+  applyVisualPrefs(true);
 };
 els.btnZoomReset.onclick = () => {
   state.zoom = 100;
-  applyVisualPrefs();
+  applyVisualPrefs(true);
 };
+els.btnModeNative.onclick = () => {
+  if (!state.currentFile || state.activeMode === "native") return;
+  openDocumentSmart(state.currentFile, {
+    wantMode: "native",
+    focus: state.lastFocus
+  }).catch((err) => showToast(err.message || "Failed to switch to Native mode"));
+};
+
+els.btnModeWeb.onclick = () => {
+  if (!state.currentFile || state.activeMode === "web") return;
+  openDocumentSmart(state.currentFile, {
+    wantMode: "web",
+    focus: state.lastFocus
+  }).catch((err) => showToast(err.message || "Failed to switch to Web mode"));
+};
+
+els.btnAnnotate.onclick = () => {
+  const next = state.activeViewer?.toggleAnnotateMode?.();
+  if (typeof next === "boolean") {
+    els.btnAnnotate.classList.toggle("active", next);
+    if (next) showToast("已进入框选批注模式：在页面拖拽画红框，或按 Esc 退出");
+  }
+};
+
+els.btnOpenLocal.onclick = async () => {
+  if (!state.currentFile?.path || bridge.standalone) return;
+  try {
+    await invokeOpenInLocalApp(state.currentFile.path);
+    showToast(`已拉起本机应用打开 ${state.currentFile.name}`);
+  } catch (err) {
+    showToast(err.message || "打开本机应用失败");
+  }
+};
+
 els.btnRefresh.onclick = () => {
-  if (state.loadedResourceUri && state.currentFile) {
+  state.failedResourceUri = "";
+  if (state.activeViewer?.isDirty?.()) {
+    showToast("Save or discard CSV edits before reloading");
+    return;
+  }
+  const prevPage = state.activeViewer?.getCurrentPage?.() || 1;
+  if (state.currentFile?.path) {
+    const keepUri = state.loadedResourceUri;
+    streamAndRenderMatch(state.currentFile, keepUri, {
+      wantMode: state.activeMode,
+      forceRefresh: true,
+      preservePage: prevPage,
+      focus: state.lastFocus
+    }).catch((err) => {
+      showStageMessage(`Failed to reload: ${err.message || err}`, true);
+    });
+  } else if (state.loadedResourceUri && state.currentFile) {
     const prevUri = state.loadedResourceUri;
     state.loadedResourceUri = "";
     openAntigravityFileResource({
@@ -2723,17 +6170,12 @@ els.btnRefresh.onclick = () => {
       resourceUri: prevUri,
       format: state.currentFile.format
     });
-  } else if (state.currentFile?.path) {
-    openRemotePath(state.currentFile.path);
+  } else if (state.lastFileObj) {
+    openAntigravityFileResource(state.lastFileObj);
   }
 };
 
-els.searchInput.addEventListener("input", () => {
-  const q = els.searchInput.value;
-  if (state.activeViewer?.setFilter) {
-    state.activeViewer.setFilter(q);
-  }
-});
+els.searchInput.addEventListener("input", applyActiveSearch);
 
 els.btnAttachContext.onclick = async () => {
   if (!state.selectedContext) return;
@@ -2760,21 +6202,37 @@ els.btnAskAi.onclick = async () => {
   }
 };
 
-// Register MCP App handlers BEFORE connect() per official guideline
 bridge.ontoolinput = ({ arguments: args }) => {
   if (args?.file?.resourceUri) {
-    openAntigravityFileResource(args.file);
+    state.pendingFileObj = args.file;
+    showStageMessage(`正在准备打开 ${args.file.name || "文档"}…`);
+    clearTimeout(state.pendingFileTimer);
+    state.pendingFileTimer = setTimeout(async () => {
+      const pending = state.pendingFileObj;
+      state.pendingFileObj = null;
+      if (!pending) return;
+      if (!bridge.standalone) {
+        try {
+          const prefRes = await bridge.callServerTool("app_update_preferences", {});
+          const act = prefRes?.structuredContent?.preferences?.linkClickAction;
+          if (act === "preview" || act === "local_app") state.linkClickAction = act;
+        } catch {
+          // Use cached preference
+        }
+      }
+      openAntigravityFileResource(pending);
+    }, 600);
     return;
   }
   if (args?.path) {
-    els.stage.innerHTML = `<div style="padding:32px;text-align:center;color:var(--text-secondary);">Opening ${args.path}…</div>`;
+    showStageMessage(`Opening ${args.path}…`);
   }
 };
 
 bridge.ontoolresult = (result) => {
   if (result?.structuredContent) {
     handleStructuredResult(result.structuredContent).catch((err) => {
-      els.stage.innerHTML = `<div style="padding:24px;color:#ef4444;">Failed to render document: ${err.message}</div>`;
+      showStageMessage(`Failed to render document: ${err.message}`, true);
     });
   }
 };
@@ -2782,11 +6240,14 @@ bridge.ontoolresult = (result) => {
 (async () => {
   renderBrowserHome();
   await bridge.connect();
-  applyVisualPrefs();
+  applyVisualPrefs(false);
 })();
 
-})();
+});
 
+__require("main.js");
+
+})();
 </script>
 </body>
 </html>

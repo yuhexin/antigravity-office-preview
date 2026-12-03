@@ -1,23 +1,24 @@
 ---
 name: office-preview
-description: Preview Word (.docx), Excel (.xlsx/.xls/.csv), PowerPoint (.pptx), and PDF (.pdf) files directly inside Antigravity's side pane when clicking blue file links or via side-pane/inline MCP Apps, inspect document structure, and collaborate on selected sections. Use whenever working with Office documents or spreadsheets.
+description: Preview Word (.docx), Excel (.xlsx/.csv/.tsv), PowerPoint (.pptx), and PDF (.pdf) files directly inside Antigravity's side pane or chat stream, box-annotate pages with cropped PNG snapshots, prewarm previews, and share selected ranges back to chat. Use whenever working with Office documents or spreadsheets.
 ---
 
 # Office & Document Preview Skill
 
-This plugin provides an offline, zero-cloud-upload MCP App (`ui://office-preview/app.html`) with two complementary modes:
+This plugin provides an offline MCP App (`ui://office-preview/app.html`) with lightweight zero-residue session rendering:
 
-1. **Native Click-to-Preview on Blue File Links (`"type": "file"` entrypoint)**
-   - Clicking any `[report.docx](file:///...)`, `.xlsx`, `.xls`, `.csv`, `.tsv`, or `.pptx` link in chat—or opening the file from the file tree—automatically replaces Antigravity's built-in `"Preview is not available for this file type"` placeholder with the **Office Preview** renderer in the right-hand side pane.
-   - Handled automatically by the host-invoked `open_office_file_viewer` tool (no agent tool call required).
+1. **Click-to-Preview or Direct Local Open (`"type": "file"` entrypoint)**
+   - Clicking `[report.docx](file:///...)` for `.docx`, `.xlsx`, `.csv`, `.tsv`, or `.pptx` in chat or the file tree opens **Office Preview** in the right-hand side pane (read-only copy without locking the source file), or launches the local Microsoft Office / default desktop app if the user toggled **Direct Local Open** on the plugin home screen.
+   - Inside native layout previews, users can draw red annotation boxes (`✏️ 批注`), click the 1-click **`🗑️ 删除`** shortcut or enter revision instructions, and send structured checklists + cropped PNG snapshots straight back to chat.
 
-2. **Optional Model-Callable Tools**
-   - **`extract_office_outline`**: Parses and returns structured text metadata (Word headings & paragraph preview, Excel sheet dimensions & header rows, PowerPoint slide titles & speaker notes) without needing external Python packages.
-   - **`list_workspace_office_files`**: Discovers all `.docx`, `.xlsx`, `.xls`, `.csv`, `.tsv`, `.pptx`, and `.pdf` files in a workspace.
-   - **`preview_office_file`**: Opens the workspace Office file browser / side-pane viewer when explicitly requested by the user.
-   - **`preview_office_inline`**: Renders a compact interactive preview card directly inside the chat conversation stream when explicitly requested by the user.
+2. **Model-Callable Tools**
+   - **`prewarm_office_preview`**: Non-blocking (`< 5ms`) background warmer for a freshly generated or edited `.docx` / `.pptx` / `.xlsx` / `.pdf` file. Call right after finishing file edits while composing your reply.
+   - **`extract_office_outline`**: Extracts Word headings and excerpts, Excel sheet names and header rows, or PowerPoint slide titles and speaker notes.
+   - **`list_workspace_office_files`**: Lists `.docx`, `.xlsx`, `.csv`, `.tsv`, `.pptx`, and `.pdf` files in a workspace.
+   - **`preview_office_file`**: Opens the workspace Office file browser / side-pane viewer when explicitly requested.
+   - **`preview_office_inline`**: Renders a compact interactive preview card inline in chat when explicitly requested.
 
 ## Recommended Workflow
 
-- **After generating or editing an Office document**, present a clean clickable blue `[filename.docx](file:///...)` link in your reply—clicking it renders the document directly in the right-hand pane.
-- **When the user attaches context from the Office Preview UI** (via the *"Attach to Next Message"* button), the selected paragraph, slide text, or Markdown spreadsheet slice arrives in your context automatically—act directly on that referenced range.
+- **After generating or editing an Office document**: call `prewarm_office_preview({ path })` non-blockingly and include a clean `[filename.docx](file:///...)` link in your reply.
+- **When the user sends visual box annotations or selection context**: view any referenced red-box PNG snapshots via `read_file` to pinpoint the exact paragraph, table, formula, or figure before updating the document.

@@ -3,7 +3,7 @@
     "office-preview": {
       "command": "node",
       "args": [
-        "${PLUGIN_ROOT}/dist/server.mjs",
+        "${PLUGIN_ROOT}/scripts/mcp-server.mjs",
         "--data-dir=${PLUGIN_DATA}"
       ]
     }

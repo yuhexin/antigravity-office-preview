@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-paper="true">
+<html lang="en" data-theme="light" data-paper="true" data-surface="pane">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antigravity Office &amp; Document Preview</title>
+  <title>Office &amp; Document Preview</title>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -15,7 +15,17 @@
         <span id="file-title" class="file-title">Document</span>
       </div>
       <div class="toolbar-spacer"></div>
-      <input id="search-input" class="search-input" type="search" placeholder="Filter rows / search…" />
+      <div id="mode-switch" class="mode-switch hidden">
+        <button id="btn-mode-native" class="mode-btn" title="Print-accurate native Office layout">Native</button>
+        <button id="btn-mode-web" class="mode-btn" title="Fast interactive Web view (selection &amp; editing)">Web</button>
+      </div>
+      <span id="engine-badge" class="engine-badge hidden"></span>
+      <button id="btn-annotate" class="btn hidden" title="框选页面批注 (Alt+拖拽)">✏️ 批注 <span id="annotate-badge" class="ann-count-badge hidden">0</span></button>
+      <button id="btn-open-local" class="btn hidden" title="使用本机 Word / Excel / PowerPoint 打开编辑">📝 本机编辑</button>
+      <div id="search-box" class="search-box">
+        <input id="search-input" class="search-input" type="search" placeholder="Search / filter…" />
+        <span id="search-count" class="search-count"></span>
+      </div>
       <button id="btn-paper" class="btn active" title="Keep white paper background in dark mode">Paper</button>
       <button id="btn-zoom-out" class="btn" title="Zoom Out">−</button>
       <button id="btn-zoom-reset" class="btn" title="Reset Zoom">100%</button>
@@ -36,7 +46,7 @@
 
     <footer id="selection-bar" class="selection-bar hidden">
       <span id="selection-label">Selected range</span>
-      <div style="display:flex;gap:6px;">
+      <div class="selection-actions">
         <button id="btn-attach-context" class="btn">Attach to Next Message</button>
         <button id="btn-ask-ai" class="btn btn-primary">Ask AI About Selection</button>
       </div>
